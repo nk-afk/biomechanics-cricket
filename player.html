@@ -8,16 +8,18 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=27">
+<link rel="stylesheet" href="app.css?v=37">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=27"></script>
-<script src="common.js?v=27"></script>
+<script src="data.js?v=37"></script>
+<script src="common.js?v=37"></script>
+<script src="charts.js?v=37"></script>
 <script src="design-system/clip-player.js"></script>
-<script src="skeleton.js?v=27"></script>
-<script src="clips.js?v=27"></script>
-<script src="replayer.js?v=27"></script>
+<script src="skeleton.js?v=37"></script>
+<script src="clips.js?v=37"></script>
+<script src="replayer.js?v=37"></script>
+<script src="findings.js?v=37"></script>
 </head>
 <body>
 <div class="app">
@@ -52,7 +54,7 @@
       <span class="ph-sub" id="sub"></span>
     </div>
 
-    <!-- 1 · The video: one delivery, the measure on the figure -->
+    <!-- 1 · The video: one ball, the measure on the figure -->
     <section class="page-section">
       <div class="grid">
         <div class="span-8" id="hero"></div>
@@ -64,10 +66,11 @@
               <span class="row-sub" id="dSub"></span>
             </div>
             <div class="cluster deliv-nav">
-              <button class="icon-btn" id="dPrev" type="button" aria-label="Previous" data-tip="Previous"><i class="ph ph-caret-left"></i></button>
-              <button class="icon-btn" id="dNext" type="button" aria-label="Next" data-tip="Next"><i class="ph ph-caret-right"></i></button>
+              <button class="icon-btn" id="dPrev" type="button" aria-label="Previous ball" data-tip="Previous ball"><i class="ph ph-caret-left"></i></button>
+              <button class="icon-btn" id="dNext" type="button" aria-label="Next ball" data-tip="Next ball"><i class="ph ph-caret-right"></i></button>
             </div>
           </div>
+          <div class="ball-ctx" id="dCtx"></div>
           <div class="divider"></div>
           <div class="chart-head"><span class="eyebrow">At this moment<span class="chart-unit" id="momName"></span></span></div>
           <div class="mrows" id="momRows"></div>
@@ -75,25 +78,19 @@
       </div>
     </section>
 
-    <!-- 2 · What changed, as clips -->
+    <!-- 2 · Findings: every report question, answered, with its clip -->
     <section class="page-section">
-      <div class="sec-head"><h2 class="sec-title">What changed</h2><span class="soft" id="wcNote"></span></div>
-      <div class="grid" id="flagClips"></div>
+      <div class="sec-head"><h2 class="sec-title">Findings</h2><span class="soft" id="fNote"></span></div>
+      <div class="grid" id="findings"></div>
     </section>
 
-    <!-- 3 · One area in depth -->
+    <!-- 3 · One finding in full -->
     <section class="page-section" id="detail">
-      <div class="area-bar">
-        <div class="tabs" role="tablist" id="tabs"></div>
-        <div class="segment" id="vsSeg" hidden>
-          <button class="tab" type="button" data-vs="pace">vs pace</button>
-          <button class="tab" type="button" data-vs="spin">vs spin</button>
-        </div>
-      </div>
-      <div id="panel"></div>
+      <div class="area-bar"><div class="tabs" role="tablist" id="tabs"></div></div>
+      <div id="section"></div>
     </section>
   </main>
 </div>
-<script src="player.js?v=27"></script>
+<script src="player.js?v=37"></script>
 </body>
 </html>

@@ -61,7 +61,7 @@ window.BioReplay = (function () {
       K.draw(svg, st.area, st.view, st.t, vals(), {
         selected: st.key, showOverlay: near, value: v, level: levelOf(r),
         text: d.label + ' ' + U.val(v, d.unit, d.dp),
-        sub: 'normal ' + U.rangeText(r.range, d.unit, d.dp) + ' · ' + U.signed(Math.round((v - r.usual) * 10) / 10, d.unit, d.dp) + ' vs usual',
+        sub: 'camp range ' + U.rangeText(r.range, d.unit, d.dp) + ' · ' + U.signed(Math.round((v - r.usual) * 10) / 10, d.unit, d.dp) + ' vs usual',
         usual: st.ghost ? usual : null
       });
       var m = momentOf(st.key);

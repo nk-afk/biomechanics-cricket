@@ -8,15 +8,17 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=27">
+<link rel="stylesheet" href="app.css?v=37">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=27"></script>
-<script src="common.js?v=27"></script>
-<script src="skeleton.js?v=27"></script>
-<script src="clips.js?v=27"></script>
+<script src="data.js?v=37"></script>
+<script src="common.js?v=37"></script>
+<script src="skeleton.js?v=37"></script>
+<script src="clips.js?v=37"></script>
+<script src="charts.js?v=37"></script>
+<script src="findings.js?v=37"></script>
 </head>
 <body>
 <div class="app">
@@ -47,7 +49,7 @@
       <div class="grid">
         <div class="card span-8 chart-card">
           <div class="chart-head">
-            <span class="eyebrow">Flags per session<span class="chart-unit">measures outside normal or to watch, whole squad</span></span>
+            <span class="eyebrow">Flags per session<span class="chart-unit">measures outside a camp range or to watch, whole squad</span></span>
             <span class="soft" id="chartNote"></span>
           </div>
           <div class="barchart sess-chart" id="chart"></div>
@@ -71,11 +73,10 @@
           <thead><tr>
             <th class="sortable">Session</th>
             <th class="sortable">Date</th>
+            <th>Type</th>
             <th class="num">Players</th>
-            <th class="sortable num">Deliveries</th>
-            <th class="sortable num">Balls</th>
-            <th class="sortable num">Throws</th>
-            <th class="sortable num">Sprints</th>
+            <th class="sortable num">Balls bowled</th>
+            <th class="sortable num">Balls faced</th>
             <th class="sortable num">Flags</th>
             <th class="col-act"></th>
           </tr></thead>
@@ -95,6 +96,6 @@
   <div class="drw-foot" id="drwFoot"></div>
 </dialog>
 
-<script src="sessions.js?v=27"></script>
+<script src="sessions.js?v=37"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 (function () {
   var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, LEVEL = U.LEVEL;
 
-  var ROLE_ORDER = ['pace', 'spin', 'batter', 'allrounder', 'keeper'];
+  var ROLE_ORDER = ['batter', 'keeper', 'pace', 'spin'];
   var ROLE_PLURAL = { pace: 'Pace bowlers', spin: 'Spin bowlers', batter: 'Batters', allrounder: 'All-rounders', keeper: 'Wicketkeepers' };
   var ROLE_SHORT = { pace: 'Pace', spin: 'Spin', batter: 'Batters', allrounder: 'All-rounders', keeper: 'Keepers' };
 
@@ -21,18 +21,18 @@
 
   /* ---- Header + summary ------------------------------------------------------- */
   var when = F.date(S.date);
-  document.getElementById('ctx').textContent = F.join(S.phase, S.name, when);
-  document.getElementById('pageSub').textContent = players.length + ' players by role · each compared with their own normal';
+  document.getElementById('ctx').textContent = F.join(S.phase, S.title, when);
+  document.getElementById('pageSub').textContent = players.length + ' players by role · the reports\u2019 codes P01–P12 · each compared with his own camp range';
   document.getElementById('sumUnit').textContent = S.sessions.length + ' sessions · ' + F.dateRange(S.sessions[0], S.sessions[S.sessions.length - 1]);
-  document.getElementById('sumNote').textContent = 'A personal normal needs ' + B.NORMAL_MIN + ' sessions';
+  document.getElementById('sumNote').textContent = 'A camp range needs ' + B.NORMAL_MIN + ' sessions';
   var ready = players.filter(function (p) { return p.base.ready; }).length;
-  var returning = players.filter(function (p) { return p.note; }).length;
+  var loadWatch = players.filter(function (p) { var l = B.bowlingLoad(p); return l && l.level === 'watch'; }).length;
   var everyone = players.filter(function (p) { return p.base.sessions === S.sessions.length; }).length;
   document.getElementById('kpis').innerHTML = [
     { cls: '', n: players.length, label: 'Players' },
-    { cls: 'ok', n: ready, label: 'Normal set' },
-    { cls: 'warn', n: players.length - ready, label: 'Normal still forming' },
-    { cls: 'info', n: returning, label: 'Returning from injury' },
+    { cls: 'ok', n: ready, label: 'Camp range set' },
+    { cls: 'warn', n: players.length - ready, label: 'Range still forming' },
+    { cls: 'info', n: loadWatch, label: 'Bowling load to watch' },
     { cls: '', n: everyone, label: 'At every session' }
   ].map(function (k) {
     return '<div class="kpi ' + k.cls + '"><div class="kpi-num">' + F.num(k.n) + '</div><div class="kpi-label">' + k.label + '</div></div>';
@@ -51,8 +51,8 @@
     }).join('') + '</span>';
   }
   function what(p) {
-    if (!p.present) return 'Not in ' + S.name + ' · last seen ' + F.date(S.sessions[p.att.lastIndexOf(1)], 'day');
-    if (!p.flags.length) return 'Within normal in every area';
+    if (!p.present) return 'Not in ' + S.title + ' · last seen ' + F.date(S.sessions[p.att.lastIndexOf(1)], 'day');
+    if (!p.flags.length) return 'Within his camp range in every area';
     var f = p.flags[0], more = p.flags.length - 1;
     return '<span class="pk-marker">' + f.marker + '</span>' + (more ? ' · +' + more + ' more' : '');
   }
@@ -75,7 +75,7 @@
     var lv = p.status === 'absent' ? { badge: 'neutral', long: 'Not in session' } : LEVEL[p.status];
     return '<a class="card pcard span-3" href="player.html?id=' + p.id + '&from=players">' + clip(p) +
       '<div class="pk-head">' +
-        '<div class="cell-player"><span class="pc-ava">' + p.initials + '</span><div><span class="pc-name">' + p.name + '</span><span class="pc-sub">' + p.style + '</span></div></div>' +
+        '<div class="cell-player"><span class="pc-ava">' + p.initials + '</span><div><span class="pc-name">' + p.name + ' <span class="soft">' + p.code + '</span></span><span class="pc-sub">' + p.style + '</span></div></div>' +
         // only problems get a badge; "within normal" is said in the line below, so names don't get squeezed
         (p.status === 'normal' ? '' : '<span class="badge ' + lv.badge + '">' + (p.status === 'outside' ? 'Outside' : p.status === 'absent' ? 'Absent' : lv.long) + '</span>') +
       '</div>' +
@@ -86,8 +86,8 @@
         '<div class="pk-stat"><span class="eyebrow">Flags</span>' + flagSpark(p) + '</div>' +
       '</div>' +
       '<div class="pk-normal' + (p.base.ready ? '' : ' forming') + '">' +
-        (p.base.ready ? '<i class="ph ph-check-circle"></i>Normal set from ' + p.base.sessions + ' sessions'
-                      : '<i class="ph ph-hourglass-medium"></i>Normal still forming · ' + p.base.sessions + ' of ' + p.base.need + ' sessions') +
+        (p.base.ready ? '<i class="ph ph-check-circle"></i>Camp range set from ' + p.base.sessions + ' sessions'
+                      : '<i class="ph ph-hourglass-medium"></i>Range still forming · ' + p.base.sessions + ' of ' + p.base.need + ' sessions') +
       '</div>' +
     '</a>';
   }
@@ -107,7 +107,7 @@
     if (state.role !== 'all' && p.role !== state.role) return false;
     if (state.norm === 'ready' && !p.base.ready) return false;
     if (state.norm === 'forming' && p.base.ready) return false;
-    if (state.norm === 'returning' && !p.note) return false;
+    if (state.norm === 'load') { var l = B.bowlingLoad(p); if (!l || l.level !== 'watch') return false; }
     if (state.q && p.name.toLowerCase().indexOf(state.q) === -1) return false;
     return true;
   }

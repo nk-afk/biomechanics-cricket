@@ -126,8 +126,8 @@
     },
     batting: {
       duration: 5.6, views: ['side', 'front'],
-      moments: [{ key: 'trig', label: 'Trigger', t: 0.25 }, { key: 'back', label: 'Backlift', t: 0.45 },
-                { key: 'stride', label: 'Stride', t: 0.62 }, { key: 'contact', label: 'Contact', t: 0.75 }],
+      moments: [{ key: 'trig', label: 'First movement', t: 0.25 }, { key: 'back', label: 'Backlift', t: 0.45 },
+                { key: 'stride', label: 'Stride', t: 0.62 }, { key: 'contact', label: 'Contact', t: 0.75 }, { key: 'finish', label: 'Finish', t: 0.94 }],
       side: function (v) { var th = strideAngle(v.stride_len, (L.thigh + L.shin) * 1.75); return [
         { t: 0.00, p: { px: 300, t: 14, L: { h: 9, k: 14 }, R: { h: -9, k: 14 }, aL: { a: 28, e: 22 }, aR: { a: 22, e: 34 }, bat: -12 } },
         { t: 0.25, p: { px: 300 - v.trigger_size * 0.8, t: 12, L: { h: 7, k: 16 }, R: { h: -11, k: 16 }, aL: { a: 40, e: 30 }, aR: { a: 30, e: 45 }, bat: -110 } },
@@ -181,8 +181,29 @@
     }
   };
 
+  /* the reports' measures → the pose's joint angles (missing values fall back to a typical action) */
+  function toPose(area, v) {
+    var o = Object.assign({}, v || {});
+    function d(k, x) { if (o[k] === null || o[k] === undefined || isNaN(o[k])) o[k] = x; }
+    function has(k) { return v && v[k] !== null && v[k] !== undefined && !isNaN(v[k]); }
+    if (area === 'bowling') {
+      if (has('front_knee')) { o.knee_ffc = Math.max(0, 180 - v.front_knee); o.knee_release = o.knee_ffc + 5; }
+      d('knee_ffc', 22); d('knee_release', 27); d('rear_hip', 148); d('side_bend', 34); d('pelvis_tilt', 11);
+      o.side_bend = o.side_bend * 0.8;                     // the figure leans a little less than the number, so it stays readable
+    }
+    if (area === 'batting') {
+      if (has('stride')) o.stride_len = v.stride;
+      if (has('foot_across')) o.stride_dir = v.foot_across;
+      if (has('head_off_line')) o.head_pos = v.head_off_line;
+      if (has('bat_across')) o.swing_path = v.bat_across;
+      d('stride_len', 72); d('stride_dir', 5); d('head_pos', 6); d('swing_path', 3); d('trigger_size', 14); d('backlift_h', 150); d('backlift_a', 42);
+    }
+    if (area === 'fielding') { d('plant', 95); d('arm_angle', 53); d('elbow', 158); }
+    if (area === 'running') { d('contact_lr', 3); }
+    return o;
+  }
   function poseAt(area, view, t, v) {
-    var keys = actions[area][view](v);
+    var keys = actions[area][view](toPose(area, v));
     if (t <= keys[0].t) return fill(keys[0].p);
     for (var i = 0; i < keys.length - 1; i++) {
       var a = keys[i], b = keys[i + 1];
@@ -229,6 +250,28 @@
     elbow:        { view: 'side', moment: 'rel', type: 'angle', at: ['armR', 'elbow'], a: ['armR', 'sh'], b: ['armR', 'wrist'], hl: ['armR'] },
     trunk_rot:    { view: 'side', moment: 'rel', type: 'inset', lines: 'shoulders' },
     throw_speed:  { view: 'side', moment: 'rel', type: 'chip', hl: ['armR'] },
+
+    // the reports' bowling measures
+    runup:          { view: 'side', moment: 'runup', type: 'chip' },
+    shoulder_twist: { view: 'side', moment: 'bfc', type: 'inset', lines: 'shoulders' },
+    front_knee:     { view: 'side', moment: 'ffc', type: 'angle', at: ['legL', 'knee'], a: ['legL', 'hip'], b: ['legL', 'ankle'], hl: ['legL'] },
+    pelvis:         { view: 'front', moment: 'ffc', type: 'guide', guide: 'horizontal', line: 'hips' },
+    separation:     { view: 'side', moment: 'ffc', type: 'inset', lines: 'sep' },
+    pace:           { view: 'side', moment: 'rel', type: 'chip', hl: ['armR'] },
+    rel_height:     { view: 'side', moment: 'rel', type: 'chip', hl: ['armR'] },
+    rel_width:      { view: 'front', moment: 'rel', type: 'chip', hl: ['armR'] },
+    // the reports' batting measures
+    stance:         { view: 'front', moment: 'trig', type: 'chip', hl: ['legL', 'legR'] },
+    first_move:     { view: 'side', moment: 'trig', type: 'chip', hl: ['legR'] },
+    head_still:     { view: 'front', moment: 'trig', type: 'chip', hl: ['head'] },
+    stride:         { view: 'side', moment: 'stride', type: 'stride' },
+    foot_across:    { view: 'front', moment: 'stride', type: 'chip', hl: ['legL'] },
+    head_drift:     { view: 'front', moment: 'contact', type: 'head' },
+    head_ahead:     { view: 'side', moment: 'contact', type: 'chip', hl: ['head', 'legL'] },
+    weight_fwd:     { view: 'side', moment: 'contact', type: 'chip', hl: ['legL'] },
+    head_off_line:  { view: 'front', moment: 'contact', type: 'head' },
+    bat_across:     { view: 'side', moment: 'contact', type: 'guide', guide: 'vertical', line: 'bat' },
+    balance:        { view: 'front', moment: 'finish', type: 'chip', hl: ['head'] },
 
     stride_lr:    { view: 'side', moment: 'rdown', type: 'lanes' },
     contact_lr:   { view: 'side', moment: 'rdown', type: 'lanes' },
