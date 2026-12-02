@@ -1,0 +1,249 @@
+/* ============================================================================
+   Cricket biomechanics · page styles
+   Built only from design-system tokens (AGENTS.md §4). Anything marked
+   NEW COMPONENT should be proposed for the design system (§6.5).
+   ============================================================================ */
+
+/* Page layout ------------------------------------------------------------ */
+.sample-note{margin-bottom:var(--grid-gap)}
+.col{display:flex;flex-direction:column;gap:var(--grid-gap);min-width:0}
+.sec-head{display:flex;align-items:baseline;gap:var(--space-3);margin-bottom:var(--space-4)}
+.sec-title{margin:0;font-size:var(--text-lg);font-weight:var(--weight-bold);color:var(--text)}
+
+/* KPI group in a narrow card: two per row (variant of .kpis) */
+.kpis.kpis-2x2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
+.sess-note{font-size:var(--text-sm);line-height:var(--leading-normal)}
+
+/* NEW COMPONENT: attention row — propose for the design system -------------
+   A clickable flag row: player · what moved (coach words) · area + since ·
+   trend over recent sessions · status. Composes .list-row, .avatar, .chip,
+   .sparkline and .badge; only the grid that lines the columns up is new.  */
+.na-list{display:flex;flex-direction:column}
+.na-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto 128px auto;align-items:center;
+  gap:var(--space-4);text-decoration:none;color:inherit;padding:var(--space-3)}
+.na-row + .na-row{border-top:1px solid var(--separator);border-top-left-radius:0;border-top-right-radius:0}
+.na-row .row-title{display:flex;align-items:center;gap:var(--label-gap)}
+.na-row .row-sub{margin-top:var(--tight-gap);line-height:var(--leading-snug)}
+.na-what{color:var(--text-muted);font-weight:var(--weight-medium)}
+.na-meta{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--label-gap)}
+.na-trend{display:flex;flex-direction:column;align-items:flex-end;gap:var(--tight-gap)}
+.na-trend .soft{font-size:var(--text-xs);white-space:nowrap}
+.na-row .badge{justify-self:start}
+.na-row:focus-visible,.area-row:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+/* By-area rows: clickable, filter the squad table */
+.area-list{display:flex;flex-direction:column}
+.area-row{text-decoration:none;color:inherit;padding:var(--space-2) var(--space-3)}
+.area-row .avatar{border-radius:var(--radius-sm);color:var(--text-muted)}
+.area-row .avatar i{font-size:var(--icon-md)}
+.area-counts{display:flex;gap:var(--tight-gap)}
+
+/* Squad table: area columns are fixed-width so the badges line up */
+.dtable th.col-area{width:112px}
+.dtable td .soft{color:var(--text-soft)}
+.dtable tr.absent .pc-name{color:var(--text-muted)}
+
+/* ============================================================================
+   Player view
+   ============================================================================ */
+.area-ic{border-radius:var(--radius-sm);color:var(--text-muted)}
+.area-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--grid-gap)}
+.area-bar .tabs{flex:1}
+.page-head .ph-actions .num{font-size:var(--text-sm);min-width:52px;text-align:center}
+
+/* NEW COMPONENT: measure tile — propose for the design system ---------------
+   One measure against the player's own normal: moment · name · value ·
+   difference from usual · range bar · normal range + 6-session trend.
+   A button: selecting it drives the ball-by-ball chart (.active = selected). */
+.mtile{appearance:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit;
+  display:flex;flex-direction:column;gap:var(--label-gap);padding:var(--card-pad);
+  background:var(--bg-surface);border-radius:var(--radius-md);
+  transition:background var(--dur-fast) var(--ease)}
+.mtile:hover{background:var(--state-hover-subtle)}
+.mtile.active{background:var(--state-selected)}
+.mtile:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.mt-top{display:flex;align-items:center;justify-content:space-between;gap:var(--label-gap);min-height:22px}
+.mt-label{font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text)}
+.mt-val{display:flex;align-items:baseline;gap:var(--label-gap)}
+.mt-num{font-size:var(--text-2xl);font-weight:var(--weight-bold);line-height:var(--leading-tight);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.mt-diff{font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.mt-diff.outside{color:var(--status-review)}
+.mt-diff.watch{color:var(--status-partial)}
+.mt-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--label-gap);font-size:var(--text-xs);color:var(--text-soft)}
+
+/* NEW COMPONENT: range bar — propose for the design system ------------------
+   Track · the player's normal range as a shaded band · this session as a dot
+   in its status colour. Positions are data, set inline (left / width in %).  */
+.rangebar{position:relative;height:12px;margin:var(--tight-gap) 0}
+.rangebar::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;transform:translateY(-50%);border-radius:var(--radius-pill);background:var(--track)}
+.rb-band{position:absolute;top:2px;bottom:2px;border-radius:var(--radius-pill);
+  background:color-mix(in srgb,var(--status-plan) 22%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--status-plan) 45%,transparent)}
+.rb-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);z-index:var(--z-raised);
+  background:var(--status-plan);box-shadow:0 0 0 2px var(--bg-surface)}
+.mtile:hover .rb-dot{box-shadow:0 0 0 2px var(--state-hover-subtle)}
+.mtile.active .rb-dot{box-shadow:0 0 0 2px var(--state-selected)}
+.rb-dot.watch{background:var(--status-partial)}
+.rb-dot.outside{background:var(--status-review)}
+
+/* NEW COMPONENT: ball plot — propose for the design system -------------------
+   One dot per delivery / ball / throw / sprint, height = value, over the
+   player's normal band (same look as .lc-band). Dots outside the band turn
+   status red. No y-axis: the band edges carry the only values (charts rule). */
+.ballplot{position:relative;height:150px;margin:var(--space-2) 40px 0 0}
+.bp-band{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--status-plan) 12%,transparent);
+  border-top:1px dashed color-mix(in srgb,var(--status-plan) 55%,transparent);
+  border-bottom:1px dashed color-mix(in srgb,var(--status-plan) 55%,transparent)}
+.bp-edge{position:absolute;left:100%;margin-left:var(--label-gap);transform:translateY(50%);
+  font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-edge.low{transform:translateY(50%)}
+.bp-sep{position:absolute;top:0;bottom:0;width:1px;background:var(--separator)}
+.bp-dot{appearance:none;border:0;padding:0;cursor:pointer;position:absolute;z-index:var(--z-raised);
+  width:10px;height:10px;border-radius:50%;transform:translate(-50%,50%);
+  background:var(--text-faint);transition:transform var(--dur-fast) var(--ease)}
+.bp-dot:hover{transform:translate(-50%,50%) scale(1.4);background:var(--text)}
+.bp-dot.out{background:var(--status-review)}
+.bp-dot:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.bp-axis{position:relative;height:16px;margin:var(--space-3) 40px 0 0}
+.bp-axis span{position:absolute;transform:translateX(-50%);font-size:var(--text-xs);color:var(--text-soft);white-space:nowrap}
+
+/* Review rows as links (replays) */
+.rr-link{text-decoration:none;color:inherit;cursor:pointer;transition:background var(--dur-fast) var(--ease)}
+.rr-link:hover{background:var(--state-hover-subtle)}
+.rr-link:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.rr-fig{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-soft)}
+
+/* All measures table */
+.all-wrap{margin-top:var(--stack-gap)}
+.dtable.measures tr.grp td{height:auto;padding-top:var(--space-4);padding-bottom:var(--space-2);border-bottom:1px solid var(--separator)}
+.dtable.measures tr.grp:hover{background:none}
+.dtable.measures .m-name{color:var(--text)}
+.dtable.measures i.ph-info{vertical-align:-2px}
+.chart-head.all-head{align-items:center;margin-bottom:0}
+/* the measure currently shown in the ball-by-ball chart (selected = #1F1F1F, never blue) */
+.dtable.measures tbody tr.charted{background:var(--state-selected)}
+
+/* ============================================================================
+   Replay
+   ============================================================================ */
+.replay-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-height:var(--control-h-sm)}
+.bp-dot.current{transform:translate(-50%,50%) scale(1.35);box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--accent)}
+
+/* NEW COMPONENT: skeleton replay — propose for the design system ------------
+   An SVG overlay inside the design-system .clip-player stage. Today it draws
+   a stick figure from measures; with footage it sits on top of the <video>.
+   Bones in text colour, far limbs faint, the selected measure in accent,
+   the player's usual pose as a dashed ghost, labels as elevated pills.     */
+.clip-player:has(.rp-svg) .cp-big{display:none}          /* the bar's play button is enough; keep the figure clear */
+.rp-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rp-bone{fill:none;stroke:var(--text);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.rp-bone.rp-far{stroke:var(--text-faint)}
+.rp-bone.rp-hl{stroke:var(--accent)}
+.rp-bone.rp-bat{stroke:var(--text-muted);stroke-width:6}
+.rp-bone.rp-bat.rp-hl{stroke:var(--accent)}
+.rp-headc{fill:var(--bg-page)}
+.rp-bone.rp-ghost{stroke:var(--text-soft);stroke-width:2;stroke-dasharray:4 5;opacity:.75}
+.rp-ghost.rp-headc{fill:none}
+.rp-joint{fill:var(--bg-page);stroke:var(--text);stroke-width:1.5}
+.rp-ground{stroke:var(--border);stroke-width:1}
+.rp-crease{stroke:var(--text-faint);stroke-width:2}
+.rp-arc{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round}
+.rp-guide{stroke:var(--text-soft);stroke-width:1.2;stroke-dasharray:3 4}
+.rp-label rect{fill:var(--bg-elevated);stroke:var(--accent);stroke-width:1}
+.rp-label.outside rect{stroke:var(--status-review)}
+.rp-lt{fill:var(--text-strong);font-family:var(--font);font-size:var(--text-xs);font-weight:var(--weight-semibold)}
+.rp-ls{fill:var(--text-muted);font-family:var(--font);font-size:var(--text-eyebrow)}
+.rp-dial{fill:color-mix(in srgb,var(--bg-page) 70%,transparent);stroke:var(--border)}
+.rp-dial-t,.rp-dial-k,.rp-lane-k{fill:var(--text-soft);font-family:var(--font);font-size:var(--text-eyebrow)}
+.rp-dial-hip{stroke:var(--text-muted);stroke-width:3;stroke-linecap:round}
+.rp-dial-sh{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.rp-lane{stroke:var(--track);stroke-width:4;stroke-linecap:round}
+.rp-lane-on{stroke:var(--text-muted);stroke-width:4;stroke-linecap:round}
+.rp-lane-on.rp-hl{stroke:var(--accent)}
+.rp-lane-now{stroke:var(--accent);stroke-width:1.5}
+.rp-tag{position:absolute;top:var(--space-3);left:var(--space-3);font-size:var(--text-eyebrow);font-weight:var(--weight-semibold);
+  letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--text-soft)}
+.rp-hint{position:absolute;left:50%;bottom:var(--space-3);transform:translateX(-50%);display:inline-flex;align-items:center;gap:var(--tight-gap);
+  height:var(--control-h-xs);padding:0 var(--space-3);border:1px solid var(--border);border-radius:var(--radius-pill);
+  background:var(--bg-elevated);color:var(--text);font-family:var(--font);font-size:var(--text-xs);cursor:pointer;white-space:nowrap;
+  transition:background var(--dur-fast) var(--ease)}
+.rp-hint:hover{background:var(--state-hover)}
+.rp-hint:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+/* At-this-moment rows: one measure each, clickable (shows it on the figure) */
+.mrows{display:flex;flex-direction:column;gap:var(--space-2)}
+.mrow{appearance:none;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:var(--tight-gap);
+  padding:var(--space-3);border:1px solid var(--separator);border-radius:var(--radius-md);background:transparent;
+  transition:background var(--dur-fast) var(--ease)}
+.mrow:hover{background:var(--state-hover-subtle)}
+.mrow.active{background:var(--state-selected);border-color:transparent}
+.mrow:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.mr-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--label-gap)}
+.mr-name{font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text)}
+.mr-val{font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.mr-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--label-gap);font-size:var(--text-xs);color:var(--text-soft)}
+.mrow .rb-dot{box-shadow:0 0 0 2px var(--bg-surface)}
+.mrow.active .rb-dot{box-shadow:0 0 0 2px var(--state-selected)}
+
+/* ============================================================================
+   Players
+   ============================================================================ */
+.role-sec + .role-sec{margin-top:var(--group-gap)}
+
+/* NEW COMPONENT: player card — propose for the design system ----------------
+   One player in the roster: who · status this session · what's moving ·
+   attendance · flags per session · whether their personal normal is set.
+   A link to the player page.                                              */
+.pcard{display:flex;flex-direction:column;gap:var(--stack-gap);text-decoration:none;color:inherit;min-width:0;
+  transition:background var(--dur-fast) var(--ease)}
+.pcard:hover{background:var(--state-hover-subtle)}
+.pcard:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.pk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--label-gap)}
+.pk-head .cell-player{min-width:0}
+.pk-head .badge{flex:none}
+.pk-what{margin:0;font-size:var(--text-sm);color:var(--text-soft);line-height:var(--leading-snug);min-height:calc(2 * var(--leading-snug) * var(--text-sm))}
+.pk-marker{color:var(--text-muted);font-weight:var(--weight-medium)}
+.pk-note{align-items:flex-start;line-height:var(--leading-snug)}
+.pk-note i{color:var(--kpi-review);margin-top:1px}
+.pk-foot{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:auto}
+.pk-stat{display:flex;flex-direction:column;gap:var(--label-gap)}
+.pk-row{display:flex;align-items:center;gap:var(--label-gap);font-size:var(--text-xs)}
+.pk-normal{display:flex;align-items:center;gap:var(--tight-gap);padding-top:var(--space-3);border-top:1px solid var(--separator);
+  font-size:var(--text-xs);color:var(--text-soft)}
+.pk-normal i{color:var(--status-plan)}
+.pk-normal.forming i{color:var(--status-warning)}
+.pk-normal.forming{color:var(--text-muted)}
+
+/* Attendance: one square per session, filled = there */
+.att{display:inline-flex;gap:3px}
+.att i{width:8px;height:8px;border-radius:2px;background:var(--track)}
+.att i.on{background:var(--text-muted)}
+.sparkline i.miss,.sparkline:not(.flat) i.miss:last-child{background:transparent;box-shadow:inset 0 0 0 1px var(--bar-base)}
+
+/* ============================================================================
+   Sessions
+   ============================================================================ */
+.chart-card{display:flex;flex-direction:column}
+.sess-chart{flex:1;min-height:250px;--bar-gap:var(--space-8)}
+.sess-chart .bar-col{max-width:56px}
+.sess-chart .bar{appearance:none;border:0;background:none;font:inherit;padding:0;cursor:pointer;border-radius:var(--radius-sm)}
+.sess-chart .bar:hover .bar-col{background:var(--c,var(--text-faint))}
+.sess-chart .bar.active:hover .bar-col{background:var(--accent-hover)}
+.sess-chart .bar:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.blocks{display:flex;flex-wrap:wrap;gap:var(--tight-gap)}
+.watch-list{display:flex;flex-direction:column;gap:var(--label-gap)}
+.watch-row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--label-gap);text-decoration:none;color:inherit;
+  padding:var(--space-1) 0;border-radius:var(--radius-sm)}
+.watch-row:hover .row-title{color:var(--accent-text)}
+.watch-row:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dtable tbody tr.clickable:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
+.measured{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4)}
+.measured .metric-value{font-size:var(--text-2xl)}
+.measured .metric-label i{vertical-align:-2px}
+.drw-list{display:flex;flex-direction:column}
+.drw-list .list-row{padding:var(--space-2) var(--space-3)}
+.drw-list .list-row .row-sub i{vertical-align:-2px}
+.drw-note{margin-right:auto;font-size:var(--text-xs)}
+/* links that look like rows or buttons: no underline */
+a.list-row,a.btn{text-decoration:none}
+a.list-row{color:inherit}

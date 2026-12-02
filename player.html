@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player · Biomechanics · Meridian</title>
+<link rel="stylesheet" href="design-system/tokens.css">
+<link rel="stylesheet" href="design-system/components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css?v=20">
+<script src="design-system/format.js"></script>
+<script src="design-system/overlay.js"></script>
+<script src="design-system/toast.js"></script>
+<script src="data.js?v=20"></script>
+<script src="common.js?v=20"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="design-system/assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav">
+      <a class="nav-item active" href="index.html" id="navSquad"><i class="ph ph-users-three"></i>Squad</a>
+      <a class="nav-item" href="players.html" id="navPlayers"><i class="ph ph-user"></i>Players</a>
+      <a class="nav-item" href="sessions.html"><i class="ph ph-calendar-dots"></i>Sessions</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user"><span class="avatar">C</span>Coaching staff</div>
+    </div>
+  </aside>
+
+  <main class="page">
+    <header class="app-header">
+      <span class="ctx" id="ctx"></span>
+      <div class="field"><i class="ph ph-magnifying-glass"></i><input class="input filled" id="q" placeholder="Go to a player" aria-label="Go to a player" data-tip="Type a name and press Enter" data-tip-pos="bottom"></div>
+    </header>
+
+    <div class="page-head">
+      <a class="back" href="index.html" id="backLink"><i class="ph ph-caret-left"></i>Squad</a>
+      <div class="ph-row">
+        <h1 class="ph-title" id="title"></h1>
+        <div class="ph-actions">
+          <a class="icon-btn" id="prevBtn" href="#" aria-label="Previous player" data-tip="Previous player"><i class="ph ph-caret-left"></i></a>
+          <span class="soft num" id="pos"></span>
+          <a class="icon-btn" id="nextBtn" href="#" aria-label="Next player" data-tip="Next player"><i class="ph ph-caret-right"></i></a>
+        </div>
+      </div>
+      <span class="ph-sub" id="sub"></span>
+    </div>
+
+    </section>
+
+    <!-- 2 · One area in depth -->
+    <section class="page-section" id="detail">
+      <div class="area-bar">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="segment" id="vsSeg" hidden>
+          <button class="tab" type="button" data-vs="pace">vs pace</button>
+          <button class="tab" type="button" data-vs="spin">vs spin</button>
+        </div>
+      </div>
+      <div id="panel"></div>
+    </section>
+  </main>
+</div>
+<script src="player.js?v=20"></script>
+</body>
+</html>

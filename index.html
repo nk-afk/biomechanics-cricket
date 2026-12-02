@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squad · Biomechanics · Meridian</title>
+<link rel="stylesheet" href="design-system/tokens.css">
+<link rel="stylesheet" href="design-system/components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css?v=20">
+<script src="design-system/format.js"></script>
+<script src="design-system/dropdown.js"></script>
+<script src="design-system/overlay.js"></script>
+<script src="design-system/table.js"></script>
+<script src="design-system/toast.js"></script>
+<script src="data.js?v=20"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="design-system/assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav">
+      <a class="nav-item active" href="index.html" aria-current="page"><i class="ph ph-users-three"></i>Squad</a>
+      <a class="nav-item" href="players.html" id="navPlayers"><i class="ph ph-user"></i>Players</a>
+      <a class="nav-item" href="sessions.html"><i class="ph ph-calendar-dots"></i>Sessions</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user"><span class="avatar">C</span>Coaching staff</div>
+    </div>
+  </aside>
+
+  <main class="page">
+    <header class="app-header">
+      <span class="ctx" id="ctx"></span>
+      <div class="field"><i class="ph ph-magnifying-glass"></i><input class="input filled" id="q" placeholder="Search players" aria-label="Search players"></div>
+    </header>
+
+    <div class="page-head">
+      <div class="ph-row"><h1 class="ph-title">Squad</h1></div>
+      <span class="ph-sub" id="pageSub"></span>
+    </div>
+
+
+    <!-- 1 · Who needs attention -->
+    <section class="page-section">
+      <div class="grid">
+        <div class="card span-8">
+          <div class="chart-head">
+            <span class="eyebrow">Needs attention<span class="chart-unit" id="naCount"></span></span>
+            <span class="soft" id="naNote"></span>
+          </div>
+          <div class="na-list" id="naList"></div>
+        </div>
+
+        <div class="span-4 col">
+          <div class="card stack">
+            <span class="eyebrow" id="sessEyebrow"></span>
+            <div class="kpis kpis-2x2" id="kpis"></div>
+            <div class="sess-note soft" id="sessNote"></div>
+          </div>
+          <div class="card">
+            <div class="chart-head">
+              <span class="eyebrow">By area</span>
+              <span class="soft">Outside · watch</span>
+            </div>
+            <div class="area-list" id="areaList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · Whole squad -->
+    <section class="page-section" id="squadSection">
+      <div class="sec-head">
+        <h2 class="sec-title">All players</h2>
+        <span class="soft">Status in each area, against the player's own normal</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="fchips" role="group" aria-label="Status" id="statusChips"></div>
+        <span class="fb-sep"></span>
+        <div class="dropdown" data-dropdown data-value="all" id="roleDd">
+          <button class="dd-btn" type="button"><i class="ph ph-user"></i><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
+          <div class="dd-menu">
+            <button class="dd-opt" data-value="all">All roles</button>
+            <button class="dd-opt" data-value="pace">Pace bowlers</button>
+            <button class="dd-opt" data-value="spin">Spin bowlers</button>
+            <button class="dd-opt" data-value="batter">Batters</button>
+            <button class="dd-opt" data-value="allrounder">All-rounders</button>
+            <button class="dd-opt" data-value="keeper">Wicketkeepers</button>
+          </div>
+        </div>
+        <div class="dropdown" data-dropdown data-value="all" id="areaDd">
+          <button class="dd-btn" type="button"><i class="ph ph-flag"></i><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
+          <div class="dd-menu">
+            <button class="dd-opt" data-value="all">Flags in any area</button>
+            <button class="dd-opt" data-value="bowling">Flags in bowling</button>
+            <button class="dd-opt" data-value="batting">Flags in batting</button>
+            <button class="dd-opt" data-value="fielding">Flags in fielding</button>
+            <button class="dd-opt" data-value="running">Flags in running</button>
+          </div>
+        </div>
+        <div class="fb-end"><span id="resultCount"></span><button class="fb-clear" type="button" id="clearBtn" hidden>Clear filters</button></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="dtable" data-sortable id="squadTable">
+          <thead><tr>
+            <th class="sortable">Player</th>
+            <th class="col-area">Bowling</th>
+            <th class="col-area">Batting</th>
+            <th class="col-area">Fielding</th>
+            <th class="col-area">Running</th>
+            <th class="sortable num">Flags</th>
+            <th class="sortable">Status</th>
+            <th class="col-act"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="squad.js?v=20"></script>
+</body>
+</html>

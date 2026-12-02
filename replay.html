@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay · Biomechanics · Meridian</title>
+<link rel="stylesheet" href="design-system/tokens.css">
+<link rel="stylesheet" href="design-system/components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css?v=20">
+<script src="design-system/format.js"></script>
+<script src="design-system/overlay.js"></script>
+<script src="design-system/toast.js"></script>
+<script src="design-system/clip-player.js"></script>
+<script src="data.js?v=20"></script>
+<script src="common.js?v=20"></script>
+<script src="skeleton.js?v=20"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="design-system/assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav">
+      <a class="nav-item active" href="index.html" id="navSquad"><i class="ph ph-users-three"></i>Squad</a>
+      <a class="nav-item" href="players.html" id="navPlayers"><i class="ph ph-user"></i>Players</a>
+      <a class="nav-item" href="sessions.html"><i class="ph ph-calendar-dots"></i>Sessions</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user"><span class="avatar">C</span>Coaching staff</div>
+    </div>
+  </aside>
+
+  <main class="page">
+    <header class="app-header">
+      <span class="ctx" id="ctx"></span>
+    </header>
+
+    <div class="page-head">
+      <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+      <div class="ph-row">
+        <h1 class="ph-title" id="title"></h1>
+        <div class="ph-actions">
+          <button class="icon-btn" id="prevBtn" type="button" aria-label="Previous" data-tip="Previous"><i class="ph ph-caret-left"></i></button>
+          <span class="soft num" id="pos"></span>
+          <button class="icon-btn" id="nextBtn" type="button" aria-label="Next" data-tip="Next"><i class="ph ph-caret-right"></i></button>
+        </div>
+      </div>
+      <span class="ph-sub" id="sub"></span>
+    </div>
+
+        </div>
+
+        <div class="card span-4 stack">
+          <div class="chart-head">
+            <span class="eyebrow">At this moment<span class="chart-unit" id="momName"></span></span>
+          </div>
+          <div class="mrows" id="momRows"></div>
+        </div>
+
+        <div class="card span-12" id="spell"></div>
+
+        <div class="card span-12" id="every"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="replay.js?v=20"></script>
+</body>
+</html>

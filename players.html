@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Players · Biomechanics · Meridian</title>
+<link rel="stylesheet" href="design-system/tokens.css">
+<link rel="stylesheet" href="design-system/components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css?v=20">
+<script src="design-system/format.js"></script>
+<script src="design-system/dropdown.js"></script>
+<script src="design-system/overlay.js"></script>
+<script src="design-system/toast.js"></script>
+<script src="data.js?v=20"></script>
+<script src="common.js?v=20"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="design-system/assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav">
+      <a class="nav-item" href="index.html"><i class="ph ph-users-three"></i>Squad</a>
+      <a class="nav-item active" href="players.html" aria-current="page"><i class="ph ph-user"></i>Players</a>
+      <a class="nav-item" href="sessions.html"><i class="ph ph-calendar-dots"></i>Sessions</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user"><span class="avatar">C</span>Coaching staff</div>
+    </div>
+  </aside>
+
+  <main class="page">
+    <header class="app-header">
+      <span class="ctx" id="ctx"></span>
+      <div class="field"><i class="ph ph-magnifying-glass"></i><input class="input filled" id="q" placeholder="Search players" aria-label="Search players"></div>
+    </header>
+
+    <div class="page-head">
+      <div class="ph-row"><h1 class="ph-title">Players</h1></div>
+      <span class="ph-sub" id="pageSub"></span>
+    </div>
+
+        <div class="dropdown" data-dropdown data-value="attention" id="sortDd">
+          <button class="dd-btn" type="button"><i class="ph ph-sort-ascending"></i><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
+          <div class="dd-menu">
+            <button class="dd-opt" data-value="attention">Needs attention first</button>
+            <button class="dd-opt" data-value="name">Name A–Z</button>
+            <button class="dd-opt" data-value="attendance">Fewest sessions first</button>
+          </div>
+        </div>
+        <div class="fb-end"><span id="resultCount"></span><button class="fb-clear" type="button" id="clearBtn" hidden>Clear filters</button></div>
+      </div>
+      <div id="roster"></div>
+    </section>
+  </main>
+</div>
+<script src="players.js?v=20"></script>
+</body>
+</html>
