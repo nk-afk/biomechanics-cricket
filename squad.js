@@ -54,26 +54,19 @@
     return '<span class="sparkline" data-tip="' + tip + '">' + bars + '</span>';
   }
   var flagged = present.filter(function (p) { return p.flags.length; }).sort(bySeverity);
-  document.getElementById('naCount').textContent = flagged.length + ' players';
-  document.getElementById('naNote').textContent = 'Worst flag first';
+  document.getElementById('naNote').textContent = flagged.length + ' players · each clip is their worst moment this session · hover to play';
+  var C = window.BioClip, U = window.BioUI;
   document.getElementById('naList').innerHTML = flagged.map(function (p) {
-    var f = p.flags[0], a = B.areas[f.area], more = p.flags.length - 1;
-    return '<a class="list-row na-row" href="#" data-player="' + p.id + '">' +
-      '<span class="avatar">' + p.initials + '</span>' +
-      '<div class="grow">' +
-        '<div class="row-title">' + p.name + '<span class="chip">' + B.roles[p.role] + '</span></div>' +
-        '<div class="row-sub"><span class="na-what">' + f.marker + '</span> · ' + f.text + '</div>' +
-        '<div class="na-meta">' +
-          '<span class="chip"><i class="ph ' + a.icon + '"></i>' + a.label + '</span>' +
-          '<span class="chip"><i class="ph ph-clock-counter-clockwise"></i>' + f.since + '</span>' +
-          (more ? '<span class="chip" data-tip="' + p.flags.slice(1).map(function (x) { return x.marker; }).join(' · ') + '"><i class="ph ph-flag"></i>+' + more + ' more ' + (more > 1 ? 'flags' : 'flag') + '</span>' : '') +
-        '</div>' +
-      '</div>' +
-      '<div class="na-trend">' + spark(f) + '<span class="soft">Last ' + f.trend.length + ' sessions</span></div>' +
-      '<span class="badge ' + LEVEL[f.level].badge + '">' + LEVEL[f.level].long + '</span>' +
-      '<i class="ph ph-caret-right chev"></i>' +
-    '</a>';
+    var f = p.flags[0], c = C.forFlag(f), r = c.row, d = r.def, v = r.events[c.i], more = p.flags.length - 1;
+    return '<div class="span-4">' + C.thumb({ id: p.id, area: c.area, vs: c.vs, i: c.i, key: c.key,
+      href: U.playerUrl(p.id) + '&area=' + c.area + (c.area === 'batting' ? '&vs=' + c.vs : '') + '&i=' + c.i + '&m=' + c.key,
+      title: p.name + ' · ' + f.marker,
+      badge: { cls: LEVEL[f.level].badge, text: LEVEL[f.level].short },
+      meta: U.val(v, d.unit, d.dp) + ' on ' + r.eventLabels[c.i].toLowerCase() + ' · normal ' + U.rangeText(r.range, d.unit, d.dp) +
+        '<br>' + f.text + (more ? ' · +' + more + ' more ' + (more > 1 ? 'flags' : 'flag') : ''),
+      label: 'Play ' + p.name + ', ' + f.marker }) + '</div>';
   }).join('');
+  C.mount(document.getElementById('naList'));
 
   /* ---- By area ------------------------------------------------------------ */
   document.getElementById('areaList').innerHTML = Object.keys(B.areas).map(function (key) {
@@ -81,14 +74,10 @@
     var measured = present.filter(function (p) { return B.RANK[p.areas[key]] >= 0; }).length;
     var out = present.filter(function (p) { return p.areas[key] === 'outside'; }).length;
     var wat = present.filter(function (p) { return p.areas[key] === 'watch'; }).length;
-    var counts = (out ? '<span class="badge review" data-tip="' + out + ' outside normal">' + out + '</span>' : '') +
-                 (wat ? '<span class="badge partial" data-tip="' + wat + ' to watch">' + wat + '</span>' : '');
-    return '<a class="list-row area-row" href="#squadSection" data-area="' + key + '">' +
-      '<span class="avatar"><i class="ph ' + a.icon + '"></i></span>' +
-      '<div class="grow"><div class="row-title">' + a.label + '</div><div class="row-sub">' + measured + ' players measured</div></div>' +
-      '<span class="area-counts">' + (counts || '<span class="soft">All within normal</span>') + '</span>' +
-      '<i class="ph ph-caret-right chev"></i>' +
-    '</a>';
+    return '<a class="area-chip" href="#squadSection" data-area="' + key + '" data-tip="' + measured + ' players measured · show flags in ' + a.label.toLowerCase() + '">' +
+      '<i class="ph ' + a.icon + '"></i><span>' + a.label + '</span>' +
+      (out ? '<span class="badge review">' + out + '</span>' : '') + (wat ? '<span class="badge partial">' + wat + '</span>' : '') +
+      (!out && !wat ? '<span class="soft">All normal</span>' : '') + '</a>';
   }).join('');
 
   /* ---- Squad table + filters --------------------------------------------- */

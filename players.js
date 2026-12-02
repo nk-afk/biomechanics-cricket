@@ -56,9 +56,24 @@
     var f = p.flags[0], more = p.flags.length - 1;
     return '<span class="pk-marker">' + f.marker + '</span>' + (more ? ' · +' + more + ' more' : '');
   }
+  /* the clip on each card: the worst flagged moment, else a moment from the player's main area */
+  var C = window.BioClip;
+  var MAIN = { pace: 'bowling', spin: 'bowling', allrounder: 'bowling', batter: 'batting', keeper: 'batting' };
+  function clipFor(p) {
+    if (!p.present) return null;
+    if (p.flags.length) return C.forFlag(p.flags[0]);
+    var area = p.areas[MAIN[p.role]] === 'none' ? 'running' : MAIN[p.role];
+    var row = C.prof(p.id, area, 'pace').filter(function (r) { return r.def.head; })[0];
+    return { area: area, vs: 'pace', key: row.def.key, i: row.events.length - 1 };
+  }
+  function clip(p) {
+    var c = clipFor(p);
+    if (!c) return '<span class="clip"><span class="clip-stage clip-none"><i class="ph ph-video-camera-slash"></i><span>No clips this session</span></span></span>';
+    return C.thumb({ id: p.id, area: c.area, vs: c.vs, i: c.i, key: c.key, plain: true });
+  }
   function card(p) {
     var lv = p.status === 'absent' ? { badge: 'neutral', long: 'Not in session' } : LEVEL[p.status];
-    return '<a class="card pcard span-3" href="player.html?id=' + p.id + '&from=players">' +
+    return '<a class="card pcard span-3" href="player.html?id=' + p.id + '&from=players">' + clip(p) +
       '<div class="pk-head">' +
         '<div class="cell-player"><span class="pc-ava">' + p.initials + '</span><div><span class="pc-name">' + p.name + '</span><span class="pc-sub">' + p.style + '</span></div></div>' +
         // only problems get a badge; "within normal" is said in the line below, so names don't get squeezed
@@ -105,6 +120,7 @@
       return '<div class="role-sec"><div class="sec-head"><h2 class="sec-title">' + ROLE_PLURAL[r] + '</h2><span class="soft">' + list.length + '</span></div>' +
         '<div class="grid">' + list.map(card).join('') + '</div></div>';
     }).join('');
+    C.mount(roster);
     if (!shown) {
       roster.innerHTML = '<div class="card"><div class="empty"><span class="empty-ic"><i class="ph ph-magnifying-glass"></i></span>' +
         '<span class="empty-title">No players match</span><span class="empty-text">Try a different name or clear the filters.</span>' +

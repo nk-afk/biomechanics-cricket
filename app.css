@@ -247,3 +247,64 @@
 /* links that look like rows or buttons: no underline */
 a.list-row,a.btn{text-decoration:none}
 a.list-row{color:inherit}
+
+/* ============================================================================
+   Video first (2026-12-02)
+   ============================================================================ */
+/* NEW COMPONENT: clip thumbnail (.clip) — propose for the design system ------
+   A delivery as a video thumbnail: the frame that matters with the measure
+   drawn on it, circular play button with a FILLED triangle, moment + length,
+   caption below. Hover plays it. .row = thumbnail beside the caption.       */
+.clip{appearance:none;border:0;padding:0;font:inherit;text-align:left;color:inherit;text-decoration:none;cursor:pointer;
+  display:flex;flex-direction:column;gap:var(--label-gap);width:100%;min-width:0;background:none;border-radius:var(--radius-md)}
+.clip:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.clip-stage{position:relative;display:block;aspect-ratio:16/9;border-radius:var(--radius-md);overflow:hidden;
+  background:var(--bg-page);box-shadow:inset 0 0 0 1px var(--separator);transition:box-shadow var(--dur-fast) var(--ease)}
+.clip:hover .clip-stage{box-shadow:inset 0 0 0 1px var(--border)}
+.clip.active .clip-stage{box-shadow:inset 0 0 0 2px var(--accent)}
+.clip-play{position:absolute;left:var(--space-2);bottom:var(--space-2);width:32px;height:32px;border-radius:50%;   /* corner, so it never covers the figure */
+  background:color-mix(in srgb,var(--bg-page) 55%,transparent);display:grid;place-items:center;
+  transition:opacity var(--dur-fast) var(--ease)}
+.clip-play::before{content:"";width:11px;height:13px;margin-left:3px;background:var(--text-strong);clip-path:polygon(0 0,100% 50%,0 100%)}
+.clip.playing .clip-play{opacity:0}
+.clip-moment,.clip-dur{position:absolute;bottom:var(--space-2);font-size:var(--text-eyebrow);color:var(--text-muted);
+  background:color-mix(in srgb,var(--bg-page) 70%,transparent);padding:1px 6px;border-radius:var(--radius-sm);font-variant-numeric:tabular-nums}
+.clip-moment{left:auto;right:var(--space-2);top:var(--space-2);bottom:auto}
+.clip-dur{right:var(--space-2)}
+.clip-cap{display:flex;flex-direction:column;gap:var(--tight-gap);min-width:0}
+.clip-top{display:flex;align-items:center;justify-content:space-between;gap:var(--label-gap)}
+.clip-title{font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clip-top .badge{flex:none}
+.clip-meta{font-size:var(--text-xs);color:var(--text-soft);line-height:var(--leading-snug)}
+.clip .rp-bone{stroke-width:5}
+.clip.row{flex-direction:row;align-items:center;gap:var(--space-3)}
+.clip.row .clip-stage{flex:none;width:132px}
+.clip.row .clip-play{width:24px;height:24px;left:var(--tight-gap);bottom:var(--tight-gap)}
+.clip.row .clip-play::before{width:8px;height:10px;margin-left:2px}
+.clip.row .clip-moment{display:none}
+.clip-list{display:flex;flex-direction:column;gap:var(--space-3)}
+
+/* Player page: hero + delivery card */
+.deliv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3)}
+.deliv-title{margin:0;font-size:var(--text-xl);font-weight:var(--weight-bold);color:var(--text-strong)}
+.deliv-nav{flex:none;gap:var(--tight-gap)}
+#deliv .divider{margin:0}
+.hero-empty{min-height:320px;display:grid;place-items:center}
+.dtable.measures td.out-val{color:var(--status-review);font-weight:var(--weight-semibold)}
+
+/* Squad: one strip for the session at a glance */
+.glance{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);flex-wrap:wrap}
+.glance-areas{display:flex;flex-direction:column;gap:var(--label-gap)}
+.area-chips{display:flex;gap:var(--label-gap);flex-wrap:wrap}
+.area-chip{display:inline-flex;align-items:center;gap:var(--label-gap);height:var(--control-h-sm);padding:0 var(--space-3);
+  border:1px solid var(--chip-border);border-radius:var(--radius-md);color:var(--text);text-decoration:none;font-size:var(--text-sm);
+  transition:background var(--dur-fast) var(--ease)}
+.area-chip:hover{background:var(--state-hover-subtle)}
+.area-chip:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.area-chip i.ph{color:var(--text-muted)}
+.area-chip .soft{font-size:var(--text-xs)}
+.sess-note{margin:var(--space-2) 0 0;font-size:var(--text-xs)}
+/* Players: no clips for an absent player */
+.clip-none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--tight-gap);color:var(--text-soft);font-size:var(--text-xs)}
+.clip-none i.ph{font-size:var(--icon-lg)}
+.drw-clips{--grid-gap:var(--space-3)}

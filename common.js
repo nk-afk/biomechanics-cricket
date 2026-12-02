@@ -51,7 +51,7 @@ window.BioUI = (function () {
   }
   function playerUrl(id) { return 'player.html?id=' + id + FROM_Q; }
   function replayUrl(id, area, vs, i, key) {
-    return 'replay.html?id=' + id + '&area=' + area + (area === 'batting' ? '&vs=' + vs : '') + '&i=' + i + (key ? '&m=' + key : '') + FROM_Q;
+    return 'player.html?id=' + id + '&area=' + area + (area === 'batting' ? '&vs=' + vs : '') + '&i=' + i + (key ? '&m=' + key : '') + FROM_Q;
   }
 
   /* Range bar (NEW COMPONENT in app.css): band = normal range, dot = value */

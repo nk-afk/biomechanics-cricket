@@ -276,7 +276,9 @@
     return s;
   }
 
+  var NOLABEL = false;                                   // thumbnails: geometry only, numbers go in the caption
   function label(at, text, sub, level) {
+    if (NOLABEL) return '';
     var w = Math.max(text.length, (sub || '').length) * 6.4 + 20, h = sub ? 34 : 22;
     var x = Math.min(640 - w - 8, Math.max(8, at[0])), y = Math.max(8, at[1] - h);
     return '<g class="rp-label ' + (level || '') + '" transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')">' +
@@ -289,6 +291,7 @@
              usual: {vals} (ghost of the usual pose), showOverlay: bool }               */
   function draw(svg, area, view, t, vals, opts) {
     opts = opts || {};
+    NOLABEL = !!opts.noLabel;
     var o = overlays[opts.selected] || {}, show = opts.showOverlay && o.view === view;
     var j = fk(poseAt(area, view, t, vals), view);
     var s = '<line class="rp-ground" x1="0" y1="' + GROUND + '" x2="640" y2="' + GROUND + '"/>';
@@ -338,7 +341,7 @@
 
   /* Top-down dial for rotations: hip line, shoulder line, the angle between */
   function inset(kind, opts) {
-    var c = [568, 82], r = 46, v = opts.value || 0;
+    var c = [548, 92], r = 46, v = opts.value || 0;
     var hip = 18, sh = kind === 'hips' ? hip : hip + v;          // degrees from the target line's perpendicular
     if (kind === 'hips') hip = v;
     if (kind === 'shoulders') { hip = 0; sh = v; }
@@ -395,5 +398,6 @@
     onFrame(0);
   }
 
-  window.Skeleton = { actions: actions, overlays: overlays, overlayTime: overlayTime, draw: draw, fakeVideo: fakeVideo };
+    function viewFor(area, key) { var o = overlays[key]; return o && actions[area].views.indexOf(o.view) > -1 ? o.view : actions[area].views[0]; }
+  window.Skeleton = { actions: actions, overlays: overlays, overlayTime: overlayTime, viewFor: viewFor, draw: draw, fakeVideo: fakeVideo };
 })();

@@ -50,6 +50,23 @@
   var lastS = sessions[last];
   document.getElementById('chartNote').textContent = lastS.fresh.length + ' new in ' + lastS.name;
 
+  /* ---- Session reel: the latest session's flagged moments, as clips ------------------ */
+  var C = window.BioClip;
+  function clipCard(x, fresh, span) {
+    var c = C.forFlag(x.f), r = c.row, d = r.def, v = r.events[c.i];
+    return '<div class="' + span + '">' + C.thumb({ id: x.p.id, area: c.area, vs: c.vs, i: c.i, key: c.key,
+      href: U.playerUrl(x.p.id) + '&area=' + c.area + (c.area === 'batting' ? '&vs=' + c.vs : '') + '&i=' + c.i + '&m=' + c.key,
+      title: x.p.name, badge: { cls: LEVEL[x.level].badge, text: LEVEL[x.level].short },
+      meta: x.f.marker + (fresh ? ' · new' : '') + '<br>' + U.val(v, d.unit, d.dp) + ' on ' + r.eventLabels[c.i].toLowerCase() + ' · normal ' + U.rangeText(r.range, d.unit, d.dp),
+      label: 'Play ' + x.p.name + ', ' + x.f.marker }) + '</div>';
+  }
+  var lastFresh = lastS.fresh.map(key);
+  var reelItems = lastS.flagged.slice().sort(function (a, b) { return B.RANK[b.level] - B.RANK[a.level]; });
+  document.getElementById('reelTitle').textContent = lastS.name + ' reel';
+  document.getElementById('reelNote').textContent = reelItems.length + ' flagged moments · worst first · hover to play';
+  document.getElementById('reel').innerHTML = reelItems.map(function (x) { return clipCard(x, lastFresh.indexOf(key(x)) > -1, 'span-3'); }).join('');
+  C.mount(document.getElementById('reel'));
+
   /* ---- Next session ------------------------------------------------------------- */
   var N = B.nextSession;
   var forming = B.players.filter(function (p) { return !B.baselineOf(p.id).ready; });
@@ -116,7 +133,9 @@
         '<div class="blocks">' + s.blocks.map(function (b) { return '<span class="pill outline">' + b + '</span>'; }).join('') + '</div>' +
         '<div class="chip"><i class="ph ph-video-camera"></i>' + S.coverage + '</div></div>' +
       '<div class="stack"><span class="eyebrow">Flagged in this session</span>' +
-        (s.flagged.length ? '<div class="drw-list">' + s.flagged.map(function (x) { return flagRow(x, freshKeys.indexOf(key(x)) > -1); }).join('') + '</div>'
+        (s.flagged.length && s.k === last ? '<div class="grid drw-clips">' + s.flagged.map(function (x) { return clipCard(x, freshKeys.indexOf(key(x)) > -1, 'span-6'); }).join('') + '</div>'
+          : s.flagged.length ? '<div class="drw-list">' + s.flagged.map(function (x) { return flagRow(x, freshKeys.indexOf(key(x)) > -1); }).join('') + '</div>' +
+            '<p class="chart-note">Clips are kept for the latest session in this sample.</p>'
           : '<div class="empty sm"><span class="empty-ic"><i class="ph ph-check-circle"></i></span><span class="empty-title">Nothing flagged</span>' +
             '<span class="empty-text">Every measure was inside each player\'s normal range.</span></div>') + '</div>' +
       '<div class="stack"><span class="eyebrow">Missed</span>' +
@@ -125,6 +144,7 @@
       ? '<button class="btn ghost" type="button" data-close>Close</button><a class="btn primary" href="index.html"><i class="ph ph-users-three"></i>Open squad view</a>'
       : '<span class="soft drw-note">The squad view shows the latest session</span><button class="btn ghost" type="button" data-close>Close</button>';
     MeridianDialog.open('sessDrawer');
+    C.mount(document.getElementById('drwBody'));
   }
 
   function fromEvent(e) { var t = e.target.closest('[data-k]'); return t ? +t.dataset.k : null; }

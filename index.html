@@ -8,13 +8,16 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=21">
+<link rel="stylesheet" href="app.css?v=27">
 <script src="design-system/format.js"></script>
 <script src="design-system/dropdown.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=21"></script>
+<script src="data.js?v=27"></script>
+<script src="common.js?v=27"></script>
+<script src="skeleton.js?v=27"></script>
+<script src="clips.js?v=27"></script>
 </head>
 <body>
 <div class="app">
@@ -42,35 +45,28 @@
     </div>
 
 
-    <!-- 1 · Who needs attention -->
+    <!-- 1 · This session at a glance -->
     <section class="page-section">
-      <div class="grid">
-        <div class="card span-8">
-          <div class="chart-head">
-            <span class="eyebrow">Needs attention<span class="chart-unit" id="naCount"></span></span>
-            <span class="soft" id="naNote"></span>
-          </div>
-          <div class="na-list" id="naList"></div>
+      <div class="card glance">
+        <div class="stack tight">
+          <span class="eyebrow" id="sessEyebrow"></span>
+          <div class="kpis" id="kpis"></div>
         </div>
-
-        <div class="span-4 col">
-          <div class="card stack">
-            <span class="eyebrow" id="sessEyebrow"></span>
-            <div class="kpis kpis-2x2" id="kpis"></div>
-            <div class="sess-note soft" id="sessNote"></div>
-          </div>
-          <div class="card">
-            <div class="chart-head">
-              <span class="eyebrow">By area</span>
-              <span class="soft">Outside · watch</span>
-            </div>
-            <div class="area-list" id="areaList"></div>
-          </div>
+        <div class="glance-areas">
+          <span class="eyebrow">By area · outside · watch</span>
+          <div class="area-chips" id="areaList"></div>
         </div>
       </div>
+      <p class="sess-note soft" id="sessNote"></p>
     </section>
 
-    <!-- 2 · Whole squad -->
+    <!-- 2 · Who needs attention, as clips -->
+    <section class="page-section">
+      <div class="sec-head"><h2 class="sec-title">Needs attention</h2><span class="soft" id="naNote"></span></div>
+      <div class="grid" id="naList"></div>
+    </section>
+
+    <!-- 3 · Whole squad -->
     <section class="page-section" id="squadSection">
       <div class="sec-head">
         <h2 class="sec-title">All players</h2>
@@ -122,6 +118,6 @@
     </section>
   </main>
 </div>
-<script src="squad.js?v=21"></script>
+<script src="squad.js?v=27"></script>
 </body>
 </html>

@@ -8,12 +8,16 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=21">
+<link rel="stylesheet" href="app.css?v=27">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=21"></script>
-<script src="common.js?v=21"></script>
+<script src="data.js?v=27"></script>
+<script src="common.js?v=27"></script>
+<script src="design-system/clip-player.js"></script>
+<script src="skeleton.js?v=27"></script>
+<script src="clips.js?v=27"></script>
+<script src="replayer.js?v=27"></script>
 </head>
 <body>
 <div class="app">
@@ -48,24 +52,36 @@
       <span class="ph-sub" id="sub"></span>
     </div>
 
-    <!-- 1 · What changed + areas -->
+    <!-- 1 · The video: one delivery, the measure on the figure -->
     <section class="page-section">
       <div class="grid">
-        <div class="card span-8">
-          <div class="chart-head">
-            <span class="eyebrow">What changed<span class="chart-unit" id="wcCount"></span></span>
-            <span class="soft" id="wcNote"></span>
+        <div class="span-8" id="hero"></div>
+        <div class="card span-4 stack" id="deliv">
+          <div class="deliv-head">
+            <div class="stack tight">
+              <span class="eyebrow" id="dEyebrow"></span>
+              <h2 class="deliv-title" id="dTitle"></h2>
+              <span class="row-sub" id="dSub"></span>
+            </div>
+            <div class="cluster deliv-nav">
+              <button class="icon-btn" id="dPrev" type="button" aria-label="Previous" data-tip="Previous"><i class="ph ph-caret-left"></i></button>
+              <button class="icon-btn" id="dNext" type="button" aria-label="Next" data-tip="Next"><i class="ph ph-caret-right"></i></button>
+            </div>
           </div>
-          <div class="na-list" id="changes"></div>
-        </div>
-        <div class="card span-4">
-          <div class="chart-head"><span class="eyebrow">Areas</span><span class="soft">This session</span></div>
-          <div class="area-list" id="areas"></div>
+          <div class="divider"></div>
+          <div class="chart-head"><span class="eyebrow">At this moment<span class="chart-unit" id="momName"></span></span></div>
+          <div class="mrows" id="momRows"></div>
         </div>
       </div>
     </section>
 
-    <!-- 2 · One area in depth -->
+    <!-- 2 · What changed, as clips -->
+    <section class="page-section">
+      <div class="sec-head"><h2 class="sec-title">What changed</h2><span class="soft" id="wcNote"></span></div>
+      <div class="grid" id="flagClips"></div>
+    </section>
+
+    <!-- 3 · One area in depth -->
     <section class="page-section" id="detail">
       <div class="area-bar">
         <div class="tabs" role="tablist" id="tabs"></div>
@@ -78,6 +94,6 @@
     </section>
   </main>
 </div>
-<script src="player.js?v=21"></script>
+<script src="player.js?v=27"></script>
 </body>
 </html>
