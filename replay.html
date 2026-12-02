@@ -8,14 +8,14 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="app.css?v=21">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/toast.js"></script>
 <script src="design-system/clip-player.js"></script>
-<script src="data.js?v=20"></script>
-<script src="common.js?v=20"></script>
-<script src="skeleton.js?v=20"></script>
+<script src="data.js?v=21"></script>
+<script src="common.js?v=21"></script>
+<script src="skeleton.js?v=21"></script>
 </head>
 <body>
 <div class="app">
@@ -49,6 +49,21 @@
       <span class="ph-sub" id="sub"></span>
     </div>
 
+    <section class="page-section">
+      <div class="grid">
+        <div class="span-8 col">
+          <div class="replay-bar">
+            <div class="segment" id="viewSeg"></div>
+            <label class="switch"><input type="checkbox" id="ghostSw" checked><span class="track"></span>Show usual pose</label>
+          </div>
+          <div class="clip-player" id="player">
+            <div class="cp-stage">
+              <video muted playsinline aria-hidden="true"></video>
+              <svg class="rp-svg" viewBox="0 0 640 360" role="img" aria-label="Skeleton replay"></svg>
+              <span class="rp-tag" id="viewTag"></span>
+              <button class="rp-hint" id="hint" type="button" hidden></button>
+            </div>
+          </div>
         </div>
 
         <div class="card span-4 stack">
@@ -65,6 +80,6 @@
     </section>
   </main>
 </div>
-<script src="replay.js?v=20"></script>
+<script src="replay.js?v=21"></script>
 </body>
 </html>

@@ -8,13 +8,13 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="app.css?v=21">
 <script src="design-system/format.js"></script>
 <script src="design-system/dropdown.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=20"></script>
-<script src="common.js?v=20"></script>
+<script src="data.js?v=21"></script>
+<script src="common.js?v=21"></script>
 </head>
 <body>
 <div class="app">
@@ -41,6 +41,29 @@
       <span class="ph-sub" id="pageSub"></span>
     </div>
 
+    <section class="page-section">
+      <div class="card">
+        <div class="chart-head">
+          <span class="eyebrow">Preseason so far<span class="chart-unit" id="sumUnit"></span></span>
+          <span class="soft" id="sumNote"></span>
+        </div>
+        <div class="kpis" id="kpis"></div>
+      </div>
+    </section>
+
+    <section class="page-section">
+      <div class="filter-bar">
+        <div class="fchips" role="group" aria-label="Role" id="roleChips"></div>
+        <span class="fb-sep"></span>
+        <div class="dropdown" data-dropdown data-value="all" id="normDd">
+          <button class="dd-btn" type="button"><i class="ph ph-chart-line-up"></i><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
+          <div class="dd-menu">
+            <button class="dd-opt" data-value="all">Any personal normal</button>
+            <button class="dd-opt" data-value="ready">Normal set</button>
+            <button class="dd-opt" data-value="forming">Normal still forming</button>
+            <button class="dd-opt" data-value="returning">Returning from injury</button>
+          </div>
+        </div>
         <div class="dropdown" data-dropdown data-value="attention" id="sortDd">
           <button class="dd-btn" type="button"><i class="ph ph-sort-ascending"></i><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
           <div class="dd-menu">
@@ -55,6 +78,6 @@
     </section>
   </main>
 </div>
-<script src="players.js?v=20"></script>
+<script src="players.js?v=21"></script>
 </body>
 </html>

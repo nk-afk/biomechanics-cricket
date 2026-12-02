@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="app.css?v=21">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=20"></script>
-<script src="common.js?v=20"></script>
+<script src="data.js?v=21"></script>
+<script src="common.js?v=21"></script>
 </head>
 <body>
 <div class="app">
@@ -48,6 +48,21 @@
       <span class="ph-sub" id="sub"></span>
     </div>
 
+    <!-- 1 · What changed + areas -->
+    <section class="page-section">
+      <div class="grid">
+        <div class="card span-8">
+          <div class="chart-head">
+            <span class="eyebrow">What changed<span class="chart-unit" id="wcCount"></span></span>
+            <span class="soft" id="wcNote"></span>
+          </div>
+          <div class="na-list" id="changes"></div>
+        </div>
+        <div class="card span-4">
+          <div class="chart-head"><span class="eyebrow">Areas</span><span class="soft">This session</span></div>
+          <div class="area-list" id="areas"></div>
+        </div>
+      </div>
     </section>
 
     <!-- 2 · One area in depth -->
@@ -63,6 +78,6 @@
     </section>
   </main>
 </div>
-<script src="player.js?v=20"></script>
+<script src="player.js?v=21"></script>
 </body>
 </html>
