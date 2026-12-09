@@ -8,15 +8,20 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=37">
+<link rel="stylesheet" href="app.css?v=90">
 <script src="design-system/format.js"></script>
 <script src="design-system/dropdown.js"></script>
 <script src="design-system/overlay.js"></script>
+<script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=37"></script>
-<script src="common.js?v=37"></script>
-<script src="skeleton.js?v=37"></script>
-<script src="clips.js?v=37"></script>
+<script src="data.js?v=90"></script>
+<script src="common.js?v=90"></script>
+<script src="skeleton.js?v=90"></script>
+<script src="clips/footage.js?v=90"></script>
+<script src="clips.js?v=90"></script>
+<script src="charts.js?v=90"></script>
+<script src="findings.js?v=90"></script>
+<script src="attention.js?v=90"></script>
 </head>
 <body>
 <div class="app">
@@ -35,7 +40,7 @@
   <main class="page">
     <header class="app-header">
       <span class="ctx" id="ctx"></span>
-      <div class="field"><i class="ph ph-magnifying-glass"></i><input class="input filled" id="q" placeholder="Search players" aria-label="Search players"></div>
+      <div class="field"><i class="ph ph-magnifying-glass"></i><input class="input filled" id="q" placeholder="Search players or codes" aria-label="Search players"></div>
     </header>
 
     <div class="page-head">
@@ -66,20 +71,12 @@
             <button class="dd-opt" data-value="load">Bowling load to watch</button>
           </div>
         </div>
-        <div class="dropdown" data-dropdown data-value="attention" id="sortDd">
-          <button class="dd-btn" type="button"><i class="ph ph-sort-ascending"></i><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
-          <div class="dd-menu">
-            <button class="dd-opt" data-value="attention">Needs attention first</button>
-            <button class="dd-opt" data-value="name">Name A–Z</button>
-            <button class="dd-opt" data-value="attendance">Fewest sessions first</button>
-          </div>
-        </div>
         <div class="fb-end"><span id="resultCount"></span><button class="fb-clear" type="button" id="clearBtn" hidden>Clear filters</button></div>
       </div>
       <div id="roster"></div>
     </section>
   </main>
 </div>
-<script src="players.js?v=37"></script>
+<script src="players.js?v=90"></script>
 </body>
 </html>

@@ -1,152 +1,102 @@
-/* Players · the roster by role, with attendance, personal-normal status and flags over the preseason */
+/* Players · the squad list: every player by name, grouped by role, as sortable tables.
+   Personal details (position, age, height, mass) live on his profile, not here.
+   Selecting a player opens his profile (the whole camp), not the session. */
 (function () {
-  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, LEVEL = U.LEVEL;
+  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, Fd = window.BioFindings, LEVEL = U.LEVEL;
+  var val = U.val;
 
-  var ROLE_ORDER = ['batter', 'keeper', 'pace', 'spin'];
-  var ROLE_PLURAL = { pace: 'Pace bowlers', spin: 'Spin bowlers', batter: 'Batters', allrounder: 'All-rounders', keeper: 'Wicketkeepers' };
-  var ROLE_SHORT = { pace: 'Pace', spin: 'Spin', batter: 'Batters', allrounder: 'All-rounders', keeper: 'Keepers' };
+  var GROUPS = [{ v: 'bat', label: 'Batters', roles: ['batter', 'keeper'] }, { v: 'pace', label: 'Pace bowlers', roles: ['pace'] }, { v: 'spin', label: 'Spin bowlers', roles: ['spin'] }];
+  var RANKS = { outside: 2, watch: 1, normal: 0 };
 
   var players = B.players.map(function (p) {
-    return Object.assign({}, p, {
-      status: B.statusOf(p), flags: B.flagsFor(p.id), initials: B.initials(p.name),
-      att: B.attendanceOf(p.id), base: B.baselineOf(p.id), hist: B.flagHistory(p.id), note: B.notes[p.id] || null
-    });
+    var area = B.isBowler(p) ? 'bowling' : 'batting', rows = B.profile(p, area), ev = rows.meta, secs = Fd.forPlayer(p);
+    var load = B.bowlingLoad(p), b = B.bioOf(p.id), base = B.baselineOf(p.id), att = B.attendanceOf(p.id);
+    var look = window.BioAttention.of(p), status = look.status;   // same status and headline as Squad (attention.js)
+    var played = ev.filter(function (e) { return e.outcome !== 'left'; });
+    var pace = rows.filter(function (r) { return r.def.key === 'pace'; })[0];
+    var latest = B.isBowler(p) ? ev.length + ' balls · ' + val(pace.current, 'km/h', 1)
+                               : ev.length + ' faced · ' + Math.round(100 * played.filter(function (e) { return e.outcome === 'control'; }).length / played.length) + '% control';
+    var faced = B.isBowler(p) ? null : B.facedPerSession(p.id);
+    return Object.assign({}, p, { bio: b, base: base, att: att, look: look, load: load, status: status, latest: latest,
+      group: GROUPS.filter(function (g) { return g.roles.indexOf(p.role) > -1; })[0].v,
+      loadText: load ? load.ratio.toFixed(2) : String(faced.filter(function (v) { return v; }).slice(-4).reduce(function (s, v) { return s + v; }, 0)),
+      loadSort: load ? load.ratio : -1 });
   });
-  function rankOf(p) { return p.status === 'absent' ? -2 : B.RANK[p.status]; }
-  var SORTS = {
-    attention: function (a, b) { return rankOf(b) - rankOf(a) || b.flags.length - a.flags.length || a.name.localeCompare(b.name); },
-    name: function (a, b) { return a.name.localeCompare(b.name); },
-    attendance: function (a, b) { return a.base.sessions - b.base.sessions || a.name.localeCompare(b.name); }
-  };
 
-  /* ---- Header + summary ------------------------------------------------------- */
-  var when = F.date(S.date);
-  document.getElementById('ctx').textContent = F.join(S.phase, S.title, when);
-  document.getElementById('pageSub').textContent = players.length + ' players by role · the reports\u2019 codes P01–P12 · each compared with his own camp range';
-  document.getElementById('sumUnit').textContent = S.sessions.length + ' sessions · ' + F.dateRange(S.sessions[0], S.sessions[S.sessions.length - 1]);
+  /* ---- Header + summary ------------------------------------------------------------ */
+  document.getElementById('ctx').textContent = F.join(S.phase, S.title, F.date(S.date));
+  document.getElementById('pageSub').textContent = players.length + ' players · the reports’ codes P01–P12 · select a player for his profile across the camp';
+  document.getElementById('sumUnit').textContent = B.camp.length + ' sessions · ' + F.dateRange(B.camp[0].date, B.camp[B.camp.length - 1].date);
   document.getElementById('sumNote').textContent = 'A camp range needs ' + B.NORMAL_MIN + ' sessions';
-  var ready = players.filter(function (p) { return p.base.ready; }).length;
-  var loadWatch = players.filter(function (p) { var l = B.bowlingLoad(p); return l && l.level === 'watch'; }).length;
-  var everyone = players.filter(function (p) { return p.base.sessions === S.sessions.length; }).length;
+  var count = function (f) { return players.filter(f).length; };
   document.getElementById('kpis').innerHTML = [
-    { cls: '', n: players.length, label: 'Players' },
-    { cls: 'ok', n: ready, label: 'Camp range set' },
-    { cls: 'warn', n: players.length - ready, label: 'Range still forming' },
-    { cls: 'info', n: loadWatch, label: 'Bowling load to watch' },
-    { cls: '', n: everyone, label: 'At every session' }
-  ].map(function (k) {
-    return '<div class="kpi ' + k.cls + '"><div class="kpi-num">' + F.num(k.n) + '</div><div class="kpi-label">' + k.label + '</div></div>';
-  }).join('');
+    { n: players.length, label: 'Players' },
+    { n: count(function (p) { return p.status === 'outside'; }), label: 'Outside camp range', cls: 'bad' },
+    { n: count(function (p) { return p.status === 'watch'; }), label: 'To watch', cls: 'warn' },
+    { n: count(function (p) { return p.base.ready; }), label: 'Camp range set' },
+    { n: count(function (p) { return p.bio.injuries.length; }), label: 'With injury history' },
+    { n: count(function (p) { return p.att.every(Boolean); }), label: 'At every session' }
+  ].map(function (k) { return '<div class="kpi ' + (k.cls || '') + '"><div class="kpi-num">' + F.num(k.n) + '</div><div class="kpi-label">' + k.label + '</div></div>'; }).join('');
 
-  /* ---- One player card ---------------------------------------------------------- */
-  function attDots(p) {
-    return '<span class="att" data-tip="' + p.att.map(function (a, k) { return F.date(S.sessions[k], 'day') + (a ? '' : ' (missed)'); }).join(' · ') + '">' +
-      p.att.map(function (a) { return '<i class="' + (a ? 'on' : '') + '"></i>'; }).join('') + '</span>';
-  }
-  function flagSpark(p) {
-    var max = Math.max.apply(null, p.hist.map(function (v) { return v || 0; }).concat(1));
-    var tip = 'Flags per session: ' + p.hist.map(function (v) { return v === null ? 'missed' : v; }).join(', ');
-    return '<span class="sparkline" data-tip="' + tip + '">' + p.hist.map(function (v) {
-      return v === null ? '<i class="miss"></i>' : '<i style="height:' + (v ? Math.round(6 + v / max * 16) : 2) + 'px"></i>';
-    }).join('') + '</span>';
-  }
-  function what(p) {
-    if (!p.present) return 'Not in ' + S.title + ' · last seen ' + F.date(S.sessions[p.att.lastIndexOf(1)], 'day');
-    if (!p.flags.length) return 'Within his camp range in every area';
-    var f = p.flags[0], more = p.flags.length - 1;
-    return '<span class="pk-marker">' + f.marker + '</span>' + (more ? ' · +' + more + ' more' : '');
-  }
-  /* the clip on each card: the worst flagged moment, else a moment from the player's main area */
-  var C = window.BioClip;
-  var MAIN = { pace: 'bowling', spin: 'bowling', allrounder: 'bowling', batter: 'batting', keeper: 'batting' };
-  function clipFor(p) {
-    if (!p.present) return null;
-    if (p.flags.length) return C.forFlag(p.flags[0]);
-    var area = p.areas[MAIN[p.role]] === 'none' ? 'running' : MAIN[p.role];
-    var row = C.prof(p.id, area, 'pace').filter(function (r) { return r.def.head; })[0];
-    return { area: area, vs: 'pace', key: row.def.key, i: row.events.length - 1 };
-  }
-  function clip(p) {
-    var c = clipFor(p);
-    if (!c) return '<span class="clip"><span class="clip-stage clip-none"><i class="ph ph-video-camera-slash"></i><span>No clips this session</span></span></span>';
-    return C.thumb({ id: p.id, area: c.area, vs: c.vs, i: c.i, key: c.key, plain: true });
-  }
-  function card(p) {
-    var lv = p.status === 'absent' ? { badge: 'neutral', long: 'Not in session' } : LEVEL[p.status];
-    return '<a class="card pcard span-3" href="player.html?id=' + p.id + '&from=players">' + clip(p) +
-      '<div class="pk-head">' +
-        '<div class="cell-player"><span class="pc-ava">' + p.initials + '</span><div><span class="pc-name">' + p.name + ' <span class="soft">' + p.code + '</span></span><span class="pc-sub">' + p.style + '</span></div></div>' +
-        // only problems get a badge; "within normal" is said in the line below, so names don't get squeezed
-        (p.status === 'normal' ? '' : '<span class="badge ' + lv.badge + '">' + (p.status === 'outside' ? 'Outside' : p.status === 'absent' ? 'Absent' : lv.long) + '</span>') +
-      '</div>' +
-      '<p class="pk-what">' + what(p) + '</p>' +
-      (p.note ? '<span class="chip pk-note"><i class="ph ' + p.note.icon + '"></i>' + p.note.text + '</span>' : '') +
-      '<div class="pk-foot">' +
-        '<div class="pk-stat"><span class="eyebrow">Sessions</span><span class="pk-row">' + attDots(p) + '<span class="soft num">' + p.base.sessions + ' of ' + p.att.length + '</span></span></div>' +
-        '<div class="pk-stat"><span class="eyebrow">Flags</span>' + flagSpark(p) + '</div>' +
-      '</div>' +
-      '<div class="pk-normal' + (p.base.ready ? '' : ' forming') + '">' +
-        (p.base.ready ? '<i class="ph ph-check-circle"></i>Camp range set from ' + p.base.sessions + ' sessions'
-                      : '<i class="ph ph-hourglass-medium"></i>Range still forming · ' + p.base.sessions + ' of ' + p.base.need + ' sessions') +
-      '</div>' +
-    '</a>';
-  }
-
-  /* ---- Filters + roster ----------------------------------------------------------- */
-  var state = { role: 'all', norm: 'all', sort: 'attention', q: '' };
-  var roster = document.getElementById('roster'), chipBox = document.getElementById('roleChips');
-  var normDd = document.getElementById('normDd'), sortDd = document.getElementById('sortDd');
-
-  chipBox.innerHTML = [{ v: 'all', label: 'All', n: players.length }].concat(ROLE_ORDER.map(function (r) {
-    return { v: r, label: ROLE_SHORT[r], n: players.filter(function (p) { return p.role === r; }).length };
-  })).map(function (c) {
-    return '<button class="fchip" type="button" data-role="' + c.v + '">' + c.label + ' · ' + c.n + '</button>';
-  }).join('');
-
+  /* ---- Filters ---------------------------------------------------------------------- */
+  var state = { group: 'all', norm: 'all', q: '' };
+  var roster = document.getElementById('roster'), chipBox = document.getElementById('roleChips'), normDd = document.getElementById('normDd');
+  chipBox.innerHTML = [{ v: 'all', label: 'All', n: players.length }].concat(GROUPS.map(function (g) { return { v: g.v, label: g.label, n: count(function (p) { return p.group === g.v; }) }; }))
+    .map(function (c) { return '<button class="fchip" type="button" data-group="' + c.v + '">' + c.label + ' · ' + c.n + '</button>'; }).join('');
   function matches(p) {
-    if (state.role !== 'all' && p.role !== state.role) return false;
+    if (state.group !== 'all' && p.group !== state.group) return false;
     if (state.norm === 'ready' && !p.base.ready) return false;
     if (state.norm === 'forming' && p.base.ready) return false;
-    if (state.norm === 'load') { var l = B.bowlingLoad(p); if (!l || l.level !== 'watch') return false; }
-    if (state.q && p.name.toLowerCase().indexOf(state.q) === -1) return false;
+    if (state.norm === 'load' && !(p.load && p.load.level === 'watch')) return false;
+    if (state.q && (p.name + ' ' + p.code).toLowerCase().indexOf(state.q) === -1) return false;
     return true;
+  }
+
+  /* ---- One table per role ------------------------------------------------------------------ */
+  function row(p) {
+    var st = window.BioAttention.mark(p.status);
+    return '<tr class="clickable" data-player="' + p.id + '" tabindex="0">' +
+      '<td data-sort="' + p.name + '"><div class="cell-player"><span class="pc-ava">' + p.code + '</span><div><span class="pc-name">' + p.name + '</span><span class="pc-sub">' + p.style + '</span></div></div></td>' +
+      '<td data-sort="' + RANKS[p.status] + '">' + st + (p.status !== 'normal' && p.look.lead ? '<div class="pc-sub pl-why">' + window.BioAttention.what(p.look, true) + (p.look.more ? ' · +' + p.look.more + ' more' : '') + '</div>' : '') + '</td>' +
+      '<td data-sort="' + p.base.sessions + '"><span class="att" data-tip="' + p.att.map(function (a, k) { return B.camp[k].label + (a ? '' : ' missed'); }).join(' · ') + '">' +
+        p.att.map(function (a) { return '<i class="' + (a ? 'on' : '') + '"></i>'; }).join('') + '</span><div class="pc-sub nowrap">' + p.base.sessions + ' of ' + p.att.length + (p.base.ready ? '' : ' · range forming') + '</div></td>' +
+      '<td class="num" data-sort="' + p.loadSort + '">' + (p.load && p.load.level === 'watch' ? '<span class="fl-up">' + p.loadText + '<i class="ph ph-arrow-up"></i></span>' : p.loadText) + '</td>' +
+      '<td>' + p.latest + '</td>' +
+      '<td>' + (p.bio.injuries.length ? '<i class="ph ph-first-aid soft" data-tip="' + p.bio.injuries.map(function (x) { return x.what + ' · ' + x.when + ' · ' + x.status; }).join(' / ') + '"></i>' : '') + '</td>' +
+      '<td class="col-act"><i class="ph ph-caret-right soft"></i></td></tr>';
   }
   function render() {
     var shown = 0;
-    roster.innerHTML = ROLE_ORDER.map(function (r) {
-      var list = players.filter(function (p) { return p.role === r && matches(p); }).sort(SORTS[state.sort]);
+    roster.innerHTML = GROUPS.map(function (g) {
+      var list = players.filter(function (p) { return p.group === g.v && matches(p); })
+        .sort(function (a, b) { return RANKS[b.status] - RANKS[a.status] || a.code.localeCompare(b.code); });
       shown += list.length;
       if (!list.length) return '';
-      return '<div class="role-sec"><div class="sec-head"><h2 class="sec-title">' + ROLE_PLURAL[r] + '</h2><span class="soft">' + list.length + '</span></div>' +
-        '<div class="grid">' + list.map(card).join('') + '</div></div>';
+      return '<div class="role-sec"><div class="sec-head"><h2 class="sec-title">' + g.label + '</h2><span class="soft">' + list.length + '</span></div>' +
+        '<div class="table-wrap"><table class="dtable" data-sortable><thead><tr>' +
+          '<th class="sortable">Player</th><th class="sortable">Status</th><th class="sortable">Camp attendance</th>' +
+          '<th class="sortable num">' + (g.v === 'bat' ? 'Balls faced, last 4' : 'Bowling load 7:28') + '</th><th>Latest session · ' + S.id + '</th><th><span class="sr">Injury</span></th><th class="col-act"></th>' +
+        '</tr></thead><tbody>' + list.map(row).join('') + '</tbody></table></div></div>';
     }).join('');
-    C.mount(roster);
-    if (!shown) {
-      roster.innerHTML = '<div class="card"><div class="empty"><span class="empty-ic"><i class="ph ph-magnifying-glass"></i></span>' +
-        '<span class="empty-title">No players match</span><span class="empty-text">Try a different name or clear the filters.</span>' +
-        '<div class="empty-act"><button class="btn sm" type="button" data-clear>Clear filters</button></div></div></div>';
-    }
-    var filtered = state.role !== 'all' || state.norm !== 'all' || state.q;
+    if (!shown) roster.innerHTML = '<div class="card"><div class="empty"><span class="empty-ic"><i class="ph ph-magnifying-glass"></i></span><span class="empty-title">No players match</span>' +
+      '<span class="empty-text">Try a different name or clear the filters.</span><div class="empty-act"><button class="btn sm" type="button" data-clear>Clear filters</button></div></div></div>';
+    MeridianTable.init(roster);
+    var filtered = state.group !== 'all' || state.norm !== 'all' || state.q;
     document.getElementById('resultCount').textContent = shown + (shown === 1 ? ' player' : ' players');
     document.getElementById('clearBtn').hidden = !filtered;
-    [].forEach.call(chipBox.children, function (b) { var on = b.dataset.role === state.role; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    [].forEach.call(chipBox.children, function (b) { var on = b.dataset.group === state.group; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
   }
-  function clearFilters() {
-    state.role = 'all'; state.norm = 'all'; state.q = '';
-    normDd.dropdown.value = 'all'; document.getElementById('q').value = '';
-    render();
-  }
+  function clearFilters() { state = { group: 'all', norm: 'all', q: '' }; normDd.dropdown.value = 'all'; document.getElementById('q').value = ''; render(); }
 
-  chipBox.addEventListener('click', function (e) { var b = e.target.closest('[data-role]'); if (b) { state.role = b.dataset.role; render(); } });
+  chipBox.addEventListener('click', function (e) { var b = e.target.closest('[data-group]'); if (b) { state.group = b.dataset.group; render(); } });
   normDd.addEventListener('change', function (e) { state.norm = e.detail.value; render(); });
-  sortDd.addEventListener('change', function (e) { state.sort = e.detail.value; render(); });
   document.getElementById('q').addEventListener('input', function (e) { state.q = e.target.value.trim().toLowerCase(); render(); });
   document.getElementById('clearBtn').addEventListener('click', clearFilters);
-  roster.addEventListener('click', function (e) { if (e.target.closest('[data-clear]')) clearFilters(); });
-  document.addEventListener('click', function (e) {
-    var nav = e.target.closest('[data-soon]');
-    if (nav) { e.preventDefault(); MeridianToast.show(nav.dataset.soon + ' is the next screen to build', { type: 'info' }); }
-  });
-
+  function openRow(e) {
+    if (e.target.closest('[data-clear]')) { clearFilters(); return; }
+    var r = e.target.closest('[data-player]'); if (r) location.href = U.playerUrl(r.dataset.player) + '&view=profile&from=players';
+  }
+  roster.addEventListener('click', openRow);
+  roster.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(e); });
   render();
 })();

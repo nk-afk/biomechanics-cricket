@@ -3,10 +3,23 @@ window.BioUI = (function () {
   var F = MeridianFormat, B = window.BIO, S = B.session;
 
   var LEVEL = {
-    outside: { badge: 'review',  long: 'Outside normal', short: 'Outside' },
-    watch:   { badge: 'partial', long: 'Watch',          short: 'Watch' },
-    normal:  { badge: 'plan',    long: 'Within normal',  short: 'Normal' }
+    outside: { badge: 'review',  long: 'Outside his range', short: 'Outside' },
+    watch:   { badge: 'partial', long: 'To watch',          short: 'To watch' },
+    normal:  { badge: 'plan',    long: 'Within range',      short: 'Within range' }
   };
+  /* The ONE way to tag a status, on every page: red badge only for "outside his range" (start here),
+     a neutral outline for "to watch", quiet text (or nothing) when within range.
+     o.short: "Outside" instead of "Outside his range" · o.quiet: nothing for within range */
+  function tag(level, o) {
+    o = o || {};
+    return level === 'outside' ? '<span class="badge review">' + (o.short ? 'Outside' : 'Outside his range') + '</span>'
+         : level === 'watch' ? '<span class="pill outline">To watch</span>'
+         : o.quiet ? '' : '<span class="soft">Within range</span>';
+  }
+  /* "In testing" is a label, not a status: a neutral pill, never a coloured badge */
+  function testing() { return ''; }   // the "In testing" label is switched off on screen (user, 2026-12-08); the data still flags it
+  /* where a status repeats (cards, charts, tabs): a small red dot for outside, nothing otherwise */
+  function dot(level) { return level === 'outside' ? '<span class="tab-dot outside" role="img" aria-label="Outside his range" data-tip="Outside his range"></span>' : ''; }
   var BY = { bowling: 'Ball by ball', batting: 'Ball by ball', fielding: 'Throw by throw', running: 'Sprint by sprint' };
 
   /* Formatting: angles take no space ("29°"), % via pct, the rest via unit */
@@ -91,6 +104,6 @@ window.BioUI = (function () {
       '<p class="chart-note">' + (opts.note || ('Shaded band = ' + opts.name + "'s normal range from the last " + S.baselineSessions + ' sessions. Select a ' + B.areas[area].event + ' to open its replay.')) + '</p>';
   }
 
-  return { LEVEL: LEVEL, BY: BY, val: val, signed: signed, rangeText: rangeText, spark: spark, scale: scale,
+  return { LEVEL: LEVEL, tag: tag, testing: testing, dot: dot, BY: BY, val: val, signed: signed, rangeText: rangeText, spark: spark, scale: scale,
            eachTo: eachTo, outside: outside, replayUrl: replayUrl, playerUrl: playerUrl, FROM: FROM, FROM_Q: FROM_Q, setNav: setNav, rangeBar: rangeBar, ballPlot: ballPlot };
 })();

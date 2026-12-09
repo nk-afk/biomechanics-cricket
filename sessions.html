@@ -8,17 +8,19 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=37">
+<link rel="stylesheet" href="app.css?v=90">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=37"></script>
-<script src="common.js?v=37"></script>
-<script src="skeleton.js?v=37"></script>
-<script src="clips.js?v=37"></script>
-<script src="charts.js?v=37"></script>
-<script src="findings.js?v=37"></script>
+<script src="data.js?v=90"></script>
+<script src="common.js?v=90"></script>
+<script src="skeleton.js?v=90"></script>
+<script src="clips/footage.js?v=90"></script>
+<script src="clips.js?v=90"></script>
+<script src="charts.js?v=90"></script>
+<script src="findings.js?v=90"></script>
+<script src="attention.js?v=90"></script>
 </head>
 <body>
 <div class="app">
@@ -49,7 +51,7 @@
       <div class="grid">
         <div class="card span-8 chart-card">
           <div class="chart-head">
-            <span class="eyebrow">Flags per session<span class="chart-unit">measures outside a camp range or to watch, whole squad</span></span>
+            <span class="eyebrow">Players who needed a look<span class="chart-unit">per session · outside their own range or to watch</span></span>
             <span class="soft" id="chartNote"></span>
           </div>
           <div class="barchart sess-chart" id="chart"></div>
@@ -60,13 +62,13 @@
 
     <section class="page-section">
       <div class="sec-head"><h2 class="sec-title" id="reelTitle"></h2><span class="soft" id="reelNote"></span></div>
-      <div class="grid" id="reel"></div>
+      <div id="reel"></div>
     </section>
 
     <section class="page-section">
       <div class="sec-head">
         <h2 class="sec-title">All sessions</h2>
-        <span class="soft">Select a session to see who was there, what was measured and what was flagged</span>
+        <span class="soft">Select a session to see who was there and who needed a look</span>
       </div>
       <div class="table-wrap">
         <table class="dtable" data-sortable id="sessTable">
@@ -77,7 +79,7 @@
             <th class="num">Players</th>
             <th class="sortable num">Balls bowled</th>
             <th class="sortable num">Balls faced</th>
-            <th class="sortable num">Flags</th>
+            <th class="sortable num">Needed a look</th>
             <th class="col-act"></th>
           </tr></thead>
           <tbody></tbody>
@@ -96,6 +98,6 @@
   <div class="drw-foot" id="drwFoot"></div>
 </dialog>
 
-<script src="sessions.js?v=37"></script>
+<script src="sessions.js?v=90"></script>
 </body>
 </html>

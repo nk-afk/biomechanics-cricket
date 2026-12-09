@@ -99,6 +99,36 @@ window.BIO = (function () {
   function baselineOf(id) { var n = attendanceOf(id).filter(Boolean).length; return { sessions: n, ready: n >= NORMAL_MIN, need: NORMAL_MIN }; }
   var notes = {};
 
+  /* ---- Who each player is (made up). Height and body mass are the RR doc's load-estimate inputs. ---- */
+  function bio(age, height, mass, position, joined, injuries, overseas) {
+    return { age: age, height: height, mass: mass, position: position, joined: joined || '2027-02-11', injuries: injuries || [], overseas: !!overseas };
+  }
+  var BIOS = {
+    p01: bio(24, 178, 74, 'Opener'),
+    p02: bio(22, 181, 76, 'Opener'),
+    p03: bio(27, 175, 72, 'Middle order', null, [{ what: 'Right wrist sprain', when: 'Nov 2026', status: 'Recovered' }]),
+    p04: bio(25, 183, 79, 'Middle order'),
+    p05: bio(21, 172, 68, 'Middle order', null, [{ what: 'Left hamstring tightness', when: 'Feb 2027 · missed D-23 and D-16', status: 'Back to full training' }]),
+    p06: bio(26, 174, 71, 'Wicketkeeper'),
+    p07: bio(25, 188, 84, 'New ball and death', null, [{ what: 'Lower-back stress reaction', when: '2025 season', status: 'Recovered · back-load plan in place' }]),
+    p08: bio(23, 185, 80, 'New ball'),
+    p09: bio(28, 191, 88, 'New ball', null, [{ what: 'Left side strain', when: 'Oct 2026', status: 'Recovered' }]),
+    p10: bio(24, 183, 81, 'Middle overs'),
+    p11: bio(29, 179, 75, 'Spin, middle overs'),
+    p12: bio(27, 176, 72, 'Spin, death', '2027-02-18', [], true)
+  };
+  function bioOf(id) { return BIOS[id]; }
+  /* balls faced per camp session for batters (oldest → N04); N04 is the real count */
+  function facedPerSession(id) {
+    var r = rng(id + '-faced'), att = attendanceOf(id);
+    return att.map(function (here, k) { return !here ? null : k === att.length - 1 ? 48 : Math.round(44 + r() * 10); });
+  }
+  /* running distance per camp session (m) */
+  function runPerSession(id) {
+    var r = rng(id + '-runs'), att = attendanceOf(id), p = byId(id), base = isBowler(p) ? 3300 : 2250;
+    return att.map(function (here, k) { return here ? Math.round(base + (camp[k].type !== 'Nets' ? 900 : 0) + gauss(r) * 220) : null; });
+  }
+
   /* ---- Every measure, grouped by moment (labels in coaching words) -----------
      src: report | doc | both · testing: being checked against Catapult / the club's
      definition (the reports' and doc's "In testing" / ◐) · cam: which camera     */
@@ -508,6 +538,7 @@ window.BIO = (function () {
     BALL: BALL, LENGTH: LENGTH, FACED: FACED, CAM: CAM, flags: flags, RANK: RANK, NORMAL_MIN: NORMAL_MIN, notes: notes,
     byId: byId, isBowler: isBowler, areasOf: areasOf, initials: initials, statusOf: statusOf, flagsFor: flagsFor,
     attendanceOf: attendanceOf, baselineOf: baselineOf, flagHistory: flagHistory, profile: profile, eventsOf: eventsOf,
-    bowlingLoad: bowlingLoad, runningLoad: runningLoad, mean: mean, round: round
+    bowlingLoad: bowlingLoad, runningLoad: runningLoad, mean: mean, round: round,
+    bioOf: bioOf, facedPerSession: facedPerSession, runPerSession: runPerSession
   };
 })();

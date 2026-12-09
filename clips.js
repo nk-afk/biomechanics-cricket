@@ -33,6 +33,24 @@ window.BioClip = (function () {
     return { id: f.player, area: f.area, vs: vs, i: worst(r), key: f.key, row: r };
   }
   function vals(id, area, vs, i) { var o = {}; prof(id, area, vs).forEach(function (r) { o[r.def.key] = r.events[i]; }); return o; }
+  /* ---- Real footage (clips/footage.js, local only) --------------------------------------------- *
+     Each player has real clips standing in for his balls (ball i → clip i mod n). Where a player has
+     footage for an area, every thumbnail, the hero and the kinogram play it instead of the figure. */
+  function FOOT() { var f = window.BIO_FOOTAGE; return f && f.clips && f.assign ? f : null; }
+  var footIdx = null;
+  function footList(pid, area) {
+    var f = FOOT(); if (!f || !f.assign[pid]) return [];
+    if (!footIdx) { footIdx = {}; f.clips.forEach(function (c) { footIdx[c.id] = c; }); }
+    return f.assign[pid].map(function (id) { return footIdx[id]; }).filter(function (c) { return c && c.area === area; });
+  }
+  function footFor(pid, area, i) { var L = footList(pid, area); return L.length ? L[(+i || 0) % L.length] : null; }
+  function momentKey(area, key) {
+    var t = K.overlayTime(area, key), cur = K.actions[area].moments[0];
+    K.actions[area].moments.forEach(function (m) { if (t >= m.t - 0.02) cur = m; });
+    return cur.key;
+  }
+  function footSec(clip, mkey) { var t = clip.moments[mkey]; return t === undefined ? 0 : t; }
+
   function momentLabel(area, key) {
     var t = K.overlayTime(area, key), cur = K.actions[area].moments[0];
     K.actions[area].moments.forEach(function (m) { if (t >= m.t - 0.02) cur = m; });
@@ -42,15 +60,17 @@ window.BioClip = (function () {
   function thumb(o) {
     var tag = o.button ? 'button' : o.plain ? 'span' : 'a';           // plain = inside another link (e.g. a player card)
     var attrs = o.button ? ' type="button"' : o.plain ? '' : ' href="' + o.href + '"';
-    var dur = MeridianFormat.clock(K.actions[o.area].duration);
+    var fc = footFor(o.id, o.area, o.i), dur = MeridianFormat.clock(fc ? fc.duration : K.actions[o.area].duration);
     return '<' + tag + ' class="clip' + (o.size ? ' ' + o.size : '') + (o.active ? ' active' : '') + '"' + attrs +
       ' data-clip data-id="' + o.id + '" data-area="' + o.area + '" data-vs="' + (o.vs || 'pace') + '" data-i="' + o.i + '" data-m="' + o.key + '"' +
       (o.label ? ' aria-label="' + o.label + '"' : '') + '>' +
-      '<span class="clip-stage"><svg class="rp-svg" viewBox="40 36 560 315" aria-hidden="true"></svg>' +
+      '<span class="clip-stage">' + (fc
+        ? '<video class="clip-vid" muted playsinline preload="metadata" poster="' + fc.poster + '" src="' + fc.src + '" data-t="' + footSec(fc, momentKey(o.area, o.key)) + '" aria-hidden="true"></video>'
+        : '<svg class="rp-svg" viewBox="40 36 560 315" aria-hidden="true"></svg>') +
         '<span class="clip-play" aria-hidden="true"></span>' +
         '<span class="clip-moment">' + momentLabel(o.area, o.key) + '</span><span class="clip-dur">' + dur + '</span></span>' +
       (o.title || o.meta ? '<span class="clip-cap">' +
-        '<span class="clip-top"><span class="clip-title">' + (o.title || '') + '</span>' + (o.badge ? '<span class="badge ' + o.badge.cls + '">' + o.badge.text + '</span>' : '') + '</span>' +
+        '<span class="clip-top"><span class="clip-title">' + (o.title || '') + '</span>' + (o.tag || (o.badge ? '<span class="badge ' + o.badge.cls + '">' + o.badge.text + '</span>' : '')) + '</span>' +
         (o.meta ? '<span class="clip-meta">' + o.meta + '</span>' : '') + '</span>' : '') +
     '</' + tag + '>';
   }
@@ -58,12 +78,16 @@ window.BioClip = (function () {
   /* draw the still; play on hover (loops, a bit faster than the replay) */
   var playing = null, raf = 0;
   function still(el) {
+    var vid = el.querySelector('video.clip-vid');
+    if (vid) { vid.pause(); if (vid.readyState >= 1) vid.currentTime = +vid.dataset.t; else vid.addEventListener('loadedmetadata', function () { vid.currentTime = +vid.dataset.t; }, { once: true }); return; }
     var d = el.dataset, area = d.area, key = d.m;
     K.draw(el.querySelector('svg'), area, K.viewFor(area, key), K.overlayTime(area, key), vals(d.id, area, d.vs, +d.i),
       { selected: key, showOverlay: true, noLabel: true });
   }
   function play(el) {
     stop();
+    var vid = el.querySelector('video.clip-vid');
+    if (vid) { playing = el; el.classList.add('playing'); vid.currentTime = Math.max(0, +vid.dataset.t - 2); vid.play().catch(function () {}); return; }
     var d = el.dataset, area = d.area, key = d.m, v = vals(d.id, area, d.vs, +d.i), view = K.viewFor(area, key);
     var svg = el.querySelector('svg'), len = K.actions[area].duration / 2.2 * 1000, t0 = performance.now(), at = K.overlayTime(area, key);
     playing = el; el.classList.add('playing');
@@ -87,5 +111,6 @@ window.BioClip = (function () {
     });
   }
 
-  return { thumb: thumb, mount: mount, worst: worst, forFlag: forFlag, prof: prof, rowOf: rowOf, vals: vals, momentLabel: momentLabel };
+  return { thumb: thumb, mount: mount, worst: worst, forFlag: forFlag, prof: prof, rowOf: rowOf, vals: vals, momentLabel: momentLabel,
+           footList: footList, footFor: footFor, footSec: footSec, momentKey: momentKey, FOOT: FOOT };
 })();

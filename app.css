@@ -134,7 +134,7 @@
    a stick figure from measures; with footage it sits on top of the <video>.
    Bones in text colour, far limbs faint, the selected measure in accent,
    the player's usual pose as a dashed ghost, labels as elevated pills.     */
-.clip-player:has(.rp-svg) .cp-big{display:none}          /* the bar's play button is enough; keep the figure clear */
+.rp-slot .cp-big{display:none}          /* the bar's play button is enough; keep the figure or bowler clear */
 .rp-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rp-bone{fill:none;stroke:var(--text);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .rp-bone.rp-far{stroke:var(--text-faint)}
@@ -169,6 +169,12 @@
   transition:background var(--dur-fast) var(--ease)}
 .rp-hint:hover{background:var(--state-hover)}
 .rp-hint:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.rp-tag.on-video{padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);color:var(--text);
+  background:color-mix(in srgb,var(--bg-page) 72%,transparent)}
+/* NEW COMPONENT — propose for the design system: source note under a video (where the footage comes from, what it stands for) */
+.rp-note{display:flex;align-items:flex-start;gap:var(--space-2);margin:var(--space-2) 0 0;font-size:var(--text-xs);line-height:var(--leading-normal);color:var(--text-soft)}
+.rp-note[hidden]{display:none}
+.rp-note .ph{flex:none;margin-top:2px;color:var(--text-muted)}
 
 /* At-this-moment rows: one measure each, clickable (shows it on the figure) */
 .mrows{display:flex;flex-direction:column;gap:var(--space-2)}
@@ -215,8 +221,8 @@
 .pk-normal.forming{color:var(--text-muted)}
 
 /* Attendance: one square per session, filled = there */
-.att{display:inline-flex;gap:3px}
-.att i{width:8px;height:8px;border-radius:2px;background:var(--track)}
+.att{display:inline-flex;gap:var(--space-1)}
+.att i{width:8px;height:8px;background:var(--track)}
 .att i.on{background:var(--text-muted)}
 .sparkline i.miss,.sparkline:not(.flat) i.miss:last-child{background:transparent;box-shadow:inset 0 0 0 1px var(--bar-base)}
 
@@ -261,7 +267,7 @@ a.list-row{color:inherit}
 .clip-stage{position:relative;display:block;aspect-ratio:16/9;border-radius:var(--radius-md);overflow:hidden;
   background:var(--bg-page);box-shadow:inset 0 0 0 1px var(--separator);transition:box-shadow var(--dur-fast) var(--ease)}
 .clip:hover .clip-stage{box-shadow:inset 0 0 0 1px var(--border)}
-.clip.active .clip-stage{box-shadow:inset 0 0 0 2px var(--accent)}
+.clip.active{background:var(--state-selected);box-shadow:0 0 0 var(--space-2) var(--state-selected)}   /* selected = the grey fill, never blue */
 .clip-play{position:absolute;left:var(--space-2);bottom:var(--space-2);width:32px;height:32px;border-radius:50%;   /* corner, so it never covers the figure */
   background:color-mix(in srgb,var(--bg-page) 55%,transparent);display:grid;place-items:center;
   transition:opacity var(--dur-fast) var(--ease)}
@@ -317,7 +323,7 @@ a.list-row{color:inherit}
 .pill.bad{color:var(--status-review);border-color:color-mix(in srgb,var(--status-review) 45%,transparent)}
 .ball-ctx{display:flex;flex-wrap:wrap;gap:var(--tight-gap)}
 .ball-ctx .pill{border:1px solid var(--pill-border);background:transparent;color:var(--text-muted);font-size:var(--text-xs)}
-.tab-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:var(--tight-gap);vertical-align:2px;background:var(--status-partial)}
+.tab-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:var(--tight-gap);vertical-align:2px;background:var(--text-soft)}   /* to watch: neutral */
 .tab-dot.outside{background:var(--status-review)}
 
 /* Findings strip: clip + question + answer */
@@ -384,13 +390,13 @@ a.list-row{color:inherit}
 .rc-key.left{background:transparent;box-shadow:inset 0 0 0 1.5px var(--text-faint)}
 .rc-key.ft{background:var(--status-warning)}
 .rc-key.mid{background:var(--accent)}
-.rc-days{height:120px;gap:3px}
+.rc-days{height:120px;gap:var(--space-1)}
 svg.rc-pitch,svg.rc-wagon,svg.rc-release,svg.rc-scatter{display:block;width:100%;height:auto;max-height:340px}
 svg.rc-wagon{max-width:300px;margin:0 auto}
 .rc-strip{fill:var(--bg-subtle)}
 .rc-zone{fill:transparent;stroke:var(--separator)}
 .rc-zone.alt{fill:color-mix(in srgb,var(--bg-elevated) 50%,transparent)}
-.rc-zlabel{fill:var(--text-soft);font-family:var(--font);font-size:9px}
+.rc-zlabel{fill:var(--text-soft);font-family:var(--font);font-size:var(--text-eyebrow)}
 .rc-stumps{fill:var(--text-faint)}
 .rc-ball{fill:var(--text-faint);stroke:var(--bg-surface);stroke-width:1;cursor:pointer}
 .rc-ball:hover{fill:var(--text)}
@@ -419,7 +425,7 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 .rc-bar{margin:0}
 .rb-dot.open{background:var(--bg-surface);box-shadow:inset 0 0 0 2px var(--status-plan),0 0 0 2px var(--bg-surface)}
 .rb-dot.open.outside{box-shadow:inset 0 0 0 2px var(--status-review),0 0 0 2px var(--bg-surface)}
-.rc-team{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--marker);border-radius:1px}
+.rc-team{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--marker)}
 .rc-timeline{display:flex;flex-direction:column;gap:var(--space-3)}
 .rc-tl-row,.rc-tl-axis{display:grid;grid-template-columns:220px 1fr;gap:var(--space-4);align-items:center}
 .rc-tl-label{font-size:var(--text-sm);color:var(--text-muted)}
@@ -441,5 +447,156 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 .net-row:hover{background:var(--state-hover)}
 .net-row .avatar{border-radius:var(--radius-sm);font-size:var(--text-eyebrow)}
 .net-card .row-sub{margin:0}
-.watch-row.stacked{flex-direction:column;align-items:flex-start;gap:2px}
+.watch-row.stacked{flex-direction:column;align-items:flex-start;gap:var(--space-1)}
 .watch-row.stacked .row-sub{line-height:var(--leading-snug)}
+
+/* Profile view (player page) + Players table */
+.view-bar{margin:calc(-1 * var(--space-2)) 0 var(--header-gap)}
+.view-bar .segment .tab{display:inline-flex;align-items:center;gap:var(--tight-gap)}
+.pf-id{display:flex;align-items:center;gap:var(--space-3)}
+.pf-ava{width:52px;height:52px;border-radius:var(--radius-md);background:var(--bg-elevated);display:grid;place-items:center;font-weight:var(--weight-bold);color:var(--text-strong)}
+.pf-name{font-size:var(--text-xl);font-weight:var(--weight-bold);color:var(--text-strong)}
+.pf-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3) var(--space-4);margin:0}
+.pf-fact dt{font-size:var(--text-eyebrow);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--text-soft)}
+.pf-fact dd{margin:2px 0 0;font-size:var(--text-sm);color:var(--text)}
+.pf-who .divider{margin:0}
+.pf-att{display:flex;gap:var(--space-1)}
+.pf-att i{width:14px;height:14px;background:var(--track)}
+.pf-att i.on{background:var(--text-muted)}
+.pf-inj{display:flex;gap:var(--label-gap);align-items:flex-start}
+.pf-inj i{color:var(--kpi-review);margin-top:2px}
+.pf-stand{display:flex;flex-direction:column;gap:var(--tight-gap)}
+.pf-area{appearance:none;border:0;font:inherit;text-align:left;width:100%;padding:var(--space-3);background:var(--bg-subtle)}
+.pf-area:hover{background:var(--state-hover)}
+.pf-area .row-sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pf-clips{--grid-gap:var(--space-3)}
+.pf-trend{appearance:none;border:0;font:inherit;text-align:left;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:var(--space-2);transition:background var(--dur-fast) var(--ease)}
+.pf-trend:hover{background:var(--state-hover-subtle)}
+.pf-trend:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.pf-trend .chart-head{margin-bottom:0}
+.pf-now{display:flex;align-items:baseline;gap:var(--label-gap);flex-wrap:wrap}
+.pf-now b{font-size:var(--text-xl);color:var(--text-strong)}
+.pf-now .soft{font-size:var(--text-xs)}
+.pf-bars{height:150px;--bar-gap:var(--space-2);align-items:flex-end}
+.pf-bars .bar-lbl b{font-size:var(--text-eyebrow)}
+.pl-why{max-width:230px;margin-top:var(--tight-gap);line-height:var(--leading-snug)}   /* his one headline (attention.js), wraps */
+.pl-why b{font-weight:var(--weight-semibold);color:var(--text)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nowrap{white-space:nowrap}
+.pl-why .soft{color:inherit}
+
+/* ---- Kinogram · NEW COMPONENT — propose for the design system ----------------------------------
+   The phases of one ball side by side: real frame on top, measured figure below, measures underneath. */
+.hero-col{display:flex;flex-direction:column;gap:var(--grid-gap);min-width:0}
+.kino{display:grid;grid-template-columns:repeat(var(--kino-n,4),minmax(0,1fr));gap:var(--space-3)}
+.kino-ph{appearance:none;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2);border:1px solid transparent;border-radius:var(--radius-md);
+  background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.kino-ph:hover{background:var(--state-hover)}
+.kino-ph:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.kino-ph.active{background:var(--state-selected)}                /* selected = the grey fill, never blue */
+.kino-img{display:block;aspect-ratio:4/5;border-radius:var(--radius-sm);overflow:hidden;background:var(--bg-page)}
+.kino-img img{display:block;width:100%;height:100%;object-fit:cover}
+.kino-fig{position:relative;display:block;aspect-ratio:4/3;border-radius:var(--radius-sm);background:var(--bg-page);overflow:hidden}
+.kino-fig .rp-bone{stroke-width:5}
+.kino-cap{display:flex;flex-direction:column;gap:var(--space-1)}
+.kino-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-2)}
+.kino-name{font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text)}
+.kino-ph.active .kino-name{color:var(--text-strong)}
+.kino-t{font-size:var(--text-eyebrow);color:var(--text-soft);white-space:nowrap}
+.kino-ms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-1)}
+.kino-m{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-2);font-size:var(--text-xs);line-height:var(--leading-snug);color:var(--text-muted)}
+.kino-mn{min-width:0}
+.kino-mv{flex:none;font-variant-numeric:tabular-nums;color:var(--text)}
+.kino-m.outside .kino-mv{color:var(--status-review)}
+.kino-m.on .kino-mn{color:var(--text)}
+.kino-none{font-size:var(--text-xs);color:var(--text-faint)}
+#kino .rp-note{margin-top:var(--space-3)}
+
+/* ---- Needs a look · NEW COMPONENT (.fl-list) — propose for the design system --------------------
+   One clickable row per player who needs a look: clip (or the load number), his one headline with the
+   number and his usual range, what to do, then his status. Red only for "outside his range". */
+.fl-list{padding:0}
+.fl-row:first-child{border-top-left-radius:var(--radius-md);border-top-right-radius:var(--radius-md)}
+.fl-row:last-child{border-bottom-left-radius:var(--radius-md);border-bottom-right-radius:var(--radius-md)}
+.fl-row{display:grid;grid-template-columns:168px minmax(0,1fr) auto auto;align-items:center;gap:var(--space-4);
+  padding:var(--card-pad);color:inherit;text-decoration:none;transition:background var(--dur-fast) var(--ease)}
+.fl-row + .fl-row{border-top:1px solid var(--separator)}
+.fl-row:hover{background:var(--state-hover-subtle)}
+.fl-row:focus-visible{outline:none;box-shadow:var(--focus-ring);position:relative}
+.fl-media{display:block;min-width:0}
+.fl-media .clip{pointer-events:none}
+.fl-num{display:flex;flex-direction:column;justify-content:center;gap:var(--tight-gap);aspect-ratio:16/9;padding:0 var(--space-3);
+  border-radius:var(--radius-md);background:var(--bg-page);box-shadow:inset 0 0 0 1px var(--separator)}
+.fl-num b{font-size:var(--text-2xl);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums;line-height:1}
+.fl-num span{font-size:var(--text-eyebrow);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--text-soft)}
+.fl-body{display:flex;flex-direction:column;gap:var(--tight-gap);min-width:0}
+.fl-who{display:flex;align-items:baseline;gap:var(--label-gap)}
+.fl-who .soft{font-size:var(--text-xs)}
+.fl-what{font-size:var(--text-base);color:var(--text)}
+.fl-what b{font-weight:var(--weight-semibold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.fl-do{display:flex;align-items:center;gap:var(--label-gap);font-size:var(--text-sm);color:var(--text-muted)}
+.fl-do .ph{color:var(--text-soft)}
+.fl-end{display:flex;flex-direction:column;align-items:flex-end;gap:var(--label-gap);white-space:nowrap}
+.fl-end .soft{font-size:var(--text-xs)}
+.fl-row .chev{color:var(--text-soft)}
+.fl-calm{display:flex;flex-wrap:wrap;align-items:center;gap:var(--label-gap);margin-top:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.fl-calm .ph{color:var(--text-soft);font-size:var(--icon-sm)}
+.fl-out{color:var(--text-strong);font-weight:var(--weight-semibold)}   /* plain words in the table: red stays for the status column */
+.fl-up{display:inline-flex;align-items:center;gap:var(--tight-gap);color:var(--text)}
+.fl-up .ph{color:var(--text-soft)}
+
+.pl-focus{margin-bottom:var(--group-gap)}
+.pl-focus .fl-calm{margin-top:0}
+.mr-out{color:var(--status-review);font-weight:var(--weight-semibold)}   /* red words, no badge: the badge is kept for his headline */
+
+/* ---- Squad · the team view · NEW COMPONENTS (.sq-*) — propose for the design system ----------------
+   Readiness bar (red only for "outside"), staff review list grouped by who acts, "one player or the
+   group?" pattern cards, unit metric tiles. Charts: one highlight in accent, the rest --bar-base. */
+.sq-glance{display:flex;flex-direction:column;gap:var(--stack-gap);flex:1;min-width:0}
+.sq-ready{display:flex;flex-direction:column;gap:var(--label-gap);max-width:560px}
+.sq-bar{max-width:560px}
+.sq-normal{--c:var(--text-faint);background:var(--c)}       /* .stackbar segments take their colour from --c */
+.sq-watch{--c:var(--text-muted);background:var(--c)}
+.sq-outside{--c:var(--status-review);background:var(--c)}
+.sq-bar>span + span{border-left:2px solid var(--bg-surface)}
+.sq-legend{display:flex;flex-wrap:wrap;gap:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.sq-legend span{display:inline-flex;align-items:center;gap:var(--tight-gap)}
+.sq-legend i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.sq-legend b{color:var(--text-strong);font-weight:var(--weight-semibold)}
+.sq-staff{display:flex;flex-direction:column}
+.sq-group + .sq-group{border-top:1px solid var(--separator);margin-top:var(--space-3);padding-top:var(--space-3)}
+.sq-ghead{display:flex;align-items:center;gap:var(--label-gap);margin-bottom:var(--tight-gap)}
+.sq-ghead .ph{color:var(--text-soft);font-size:var(--icon-md)}
+.sq-ghead .soft{font-size:var(--text-xs)}
+.sq-do{display:flex;align-items:center;gap:var(--tight-gap);margin-top:var(--tight-gap);font-size:var(--text-xs);color:var(--text-muted)}
+.sq-do .ph{color:var(--text-soft)}
+.sq-none{margin:0;padding:var(--space-2) 0}
+.sq-pattern{min-width:0}
+.sq-pattern .card-title{margin:0}
+.sq-head{display:flex;flex-direction:column;gap:var(--tight-gap)}
+.sq-scope{display:inline-flex;align-items:center;gap:var(--tight-gap);font-size:var(--text-xs);color:var(--text-soft)}
+.sq-mini{width:100%;border-collapse:collapse;font-size:var(--text-sm)}
+.sq-mini th{padding:0 0 var(--tight-gap);font-size:var(--text-eyebrow);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--text-soft);text-align:left}
+.sq-mini .sq-sub th{font-weight:var(--weight-regular,400);letter-spacing:0;text-transform:none;font-size:var(--text-xs)}
+.sq-mini td{padding:var(--tight-gap) 0;color:var(--text-muted);border-top:1px solid var(--separator)}
+.sq-mini .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sq-mini tr.on td{color:var(--text-strong);font-weight:var(--weight-semibold)}
+.sq-stats .stat{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:var(--space-3);padding:var(--tight-gap) 0}
+.sq-stats .stat-label{font-size:var(--text-sm)}
+.sq-stats .stat-value{font-size:var(--text-sm);font-variant-numeric:tabular-nums;color:var(--text)}
+.sq-fill{background:var(--bar-base)}
+.sq-fill.on{background:var(--accent)}
+.sq-track{position:relative;overflow:visible}
+.sq-mark{position:absolute;top:calc(var(--tight-gap) * -1);bottom:calc(var(--tight-gap) * -1);width:2px;margin-left:-1px;background:var(--text-muted)}
+.sq-so{margin:0;font-size:var(--text-sm);color:var(--text);line-height:var(--leading-snug)}
+.sq-who{display:inline-flex;align-items:center;gap:var(--tight-gap);margin-top:auto;font-size:var(--text-xs);color:var(--text-muted)}
+.sq-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4) var(--space-3)}
+.sq-metric{display:flex;flex-direction:column;gap:var(--tight-gap);min-width:0}
+.sq-mk{font-size:var(--text-eyebrow);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--text-soft)}
+.sq-mv{display:flex;align-items:baseline;gap:var(--tight-gap);font-size:var(--text-sm);color:var(--text-muted)}
+.sq-mv b{font-size:var(--text-xl);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.sq-mv .sparkline{margin-left:var(--space-2);align-self:flex-end}
+.sq-ms{font-size:var(--text-xs);color:var(--text-soft)}
+
+/* real footage in a clip thumbnail (clips/footage.js, local only) */
+.clip-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--bg-page)}

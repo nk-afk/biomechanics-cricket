@@ -1,35 +1,46 @@
 /* ============================================================================
    Hero replay · the big video on the player page
    ----------------------------------------------------------------------------
-   The design-system .clip-player, driven by the skeleton (Skeleton.fakeVideo)
-   until footage exists. One delivery at a time; the selected measure is drawn
-   on the figure at its moment; "Show usual pose" adds the dashed normal.
+   The design-system .clip-player. Two sources:
+     · footage  real clips per player (window.BIO_FOOTAGE, clips/footage.js), bowling and batting.
+                Local only: on the public site the file is absent and this mode never shows.
+                The clip stands in for the selected ball; the numbers stay sample data.
+     · figure   the skeleton (Skeleton.fakeVideo), any area. The selected measure is drawn
+                on the figure at its moment; "Show usual pose" adds the dashed normal.
 
    var hero = BioReplay.create(hostEl, { pl, area, vs, i, key, onChange, onMoment })
-     hero.load({ area, vs, i, key })   switch delivery / area (rebuilds the player if the area changes)
+     hero.load({ area, vs, i, key })   switch delivery / area (rebuilds the player when needed)
      hero.select(key)                  show another measure (jumps to its moment)
      hero.go(i)                        another delivery, same measure
      hero.state · hero.rows() · hero.row(key) · hero.levelOf(row) · hero.momentOf(key)
+     hero.phases() · hero.clipFor() · hero.momentSec(key) · hero.seekMoment(key)   (kinogram)
    ============================================================================ */
 window.BioReplay = (function () {
   var B = window.BIO, K = window.Skeleton, U = window.BioUI;
 
   function create(host, ctx) {
-    var st = { pl: ctx.pl, area: null, vs: ctx.vs || 'pace', i: 0, key: null, view: 'side', ghost: true, t: 0 };
+    var C = window.BioClip, FOOT = C && C.FOOT && C.FOOT();          // real clips per player (clips/footage.js, local only)
+    var st = { pl: ctx.pl, area: null, vs: ctx.vs || 'pace', i: 0, key: null, view: 'side', ghost: true, t: 0, footage: true };
     var rows = [], byKey = {}, usual = {}, act = null, dur = 0, el = null, video = null, svg = null, hint = null, tag = null, lastMoment = null;
+    var built = '', clip = null;
 
     host.innerHTML =
       '<div class="replay-bar"><div class="segment rp-views"></div>' +
-      '<label class="switch"><input type="checkbox" class="rp-ghost-sw" checked><span class="track"></span>Show usual pose</label></div>' +
-      '<div class="rp-slot"></div>';
-    var seg = host.querySelector('.rp-views'), slot = host.querySelector('.rp-slot');
+      '<label class="switch rp-ghost"><input type="checkbox" class="rp-ghost-sw" checked><span class="track"></span>Show usual pose</label></div>' +
+      '<div class="rp-slot"></div><p class="rp-note" hidden></p>';
+    var seg = host.querySelector('.rp-views'), slot = host.querySelector('.rp-slot'), note = host.querySelector('.rp-note'), ghostSw = host.querySelector('.rp-ghost');
     var VIEW_LABEL = function (v) { return v === 'side' ? 'Side-on' : (st.area === 'bowling' ? 'Behind the bowler' : 'Front-on'); };
 
+    function hasFootage() { return !!FOOT && C.footList(st.pl.id, st.area).length > 0; }
+    function mode() { return hasFootage() && st.footage ? 'footage' : 'figure'; }
     function n() { return rows.length ? rows[0].events.length : 0; }
     function levelOf(r, i) { return U.outside(r.events[i === undefined ? st.i : i], r.range) ? 'outside' : 'normal'; }
     function vals() { var o = {}; rows.forEach(function (r) { o[r.def.key] = r.events[st.i]; }); return o; }
     function momentAt(t) { var cur = act.moments[0]; act.moments.forEach(function (m) { if (t >= m.t - 0.02) cur = m; }); return cur; }
     function momentOf(key) { return momentAt(K.overlayTime(st.area, key)); }
+    /* footage: each clip carries its own moment times (seconds into the clip) */
+    function footSec(key) { return Math.max(0.1, Math.min(clip.duration - 0.1, C.footSec(clip, key))); }
+    function footMomentAt(sec) { var cur = act.moments[0]; act.moments.forEach(function (m) { if (sec >= footSec(m.key) - 0.02) cur = m; }); return cur; }
 
     function data() {
       rows = B.profile(st.pl, st.area, st.vs); byKey = {}; usual = {};
@@ -38,18 +49,38 @@ window.BioReplay = (function () {
       st.i = Math.max(0, Math.min(n() - 1, st.i | 0));
     }
 
-    function buildPlayer() {
+    /* Rebuild the player only when what it plays changes: area, source, or (footage) the clip. */
+    function ensurePlayer() {
+      act = K.actions[st.area];
+      var m = mode();
+      clip = m === 'footage' ? C.footFor(st.pl.id, st.area, st.i) : null;
+      var want = st.area + '|' + m + '|' + (clip ? clip.id : '');
+      if (want !== built || !el) { built = want; buildPlayer(m); }
+    }
+
+    function buildPlayer(m) {
       if (video) video.pause();
-      act = K.actions[st.area]; dur = act.duration;
+      dur = m === 'footage' ? clip.duration : act.duration;
       slot.innerHTML = '<div class="clip-player"><div class="cp-stage">' +
-        '<video muted playsinline aria-hidden="true"></video>' +
-        '<svg class="rp-svg" viewBox="0 0 640 360" role="img" aria-label="Replay"></svg>' +
-        '<span class="rp-tag"></span><button class="rp-hint" type="button" hidden></button></div></div>';
+        (m === 'footage'
+          ? '<video src="' + clip.src + '" poster="' + clip.poster + '" preload="auto" muted playsinline></video>'
+          : '<video muted playsinline aria-hidden="true"></video><svg class="rp-svg" viewBox="0 0 640 360" role="img" aria-label="Replay"></svg>') +
+        '<span class="rp-tag' + (m === 'footage' ? ' on-video' : '') + '"></span><button class="rp-hint" type="button" hidden></button></div></div>';
       el = slot.firstChild; video = el.querySelector('video'); svg = el.querySelector('svg');
       hint = el.querySelector('.rp-hint'); tag = el.querySelector('.rp-tag');
-      el.setAttribute('data-moments', act.moments.map(function (m) { return (m.t * dur).toFixed(2) + ':' + m.label; }).join(','));
+      el.setAttribute('data-moments', act.moments.map(function (mo) {
+        return (m === 'footage' ? footSec(mo.key) : mo.t * dur).toFixed(2) + ':' + mo.label;
+      }).join(','));
       hint.addEventListener('click', seekToKey);
-      K.fakeVideo(video, dur, frame);
+      if (m === 'footage') {
+        video.addEventListener('timeupdate', footFrame);
+        video.addEventListener('seeked', footFrame);
+        video.addEventListener('error', function () {       // clips missing (e.g. the public site): fall back to the figure
+          FOOT = null; built = ''; ensurePlayer(); renderViews(); changed(); seekToKey();
+        }, { once: true });
+      } else {
+        K.fakeVideo(video, dur, frame);
+      }
       MeridianClipPlayer.init(el);
       el.addEventListener('moment', function () { video.pause(); });
     }
@@ -64,26 +95,54 @@ window.BioReplay = (function () {
         sub: 'camp range ' + U.rangeText(r.range, d.unit, d.dp) + ' · ' + U.signed(Math.round((v - r.usual) * 10) / 10, d.unit, d.dp) + ' vs usual',
         usual: st.ghost ? usual : null
       });
-      var m = momentOf(st.key);
+      showHint(near);
+      announce(momentAt(st.t));
+    }
+    function footFrame() {
+      if (!clip || (this && this.tagName === 'VIDEO' && this !== video)) return;   // a late event from a replaced video
+      var sec = video.currentTime, m = momentOf(st.key);
+      showHint(Math.abs(sec - footSec(m.key)) < 0.08);
+      announce(footMomentAt(sec));
+    }
+    function showHint(near) {
+      var d = byKey[st.key].def, m = momentOf(st.key);
       hint.hidden = near;
       hint.innerHTML = '<i class="ph ph-crosshair"></i>Go to ' + m.label.toLowerCase() + ' to see ' + d.label.toLowerCase();
-      var cur = momentAt(st.t);
-      if (cur.key !== lastMoment) { lastMoment = cur.key; if (ctx.onMoment) ctx.onMoment(cur); }
     }
-    function redraw() { if (video) frame(video.currentTime); }
-    function seekToKey() { video.pause(); video.currentTime = K.overlayTime(st.area, st.key) * dur; }
+    function announce(cur) { if (cur.key !== lastMoment) { lastMoment = cur.key; if (ctx.onMoment) ctx.onMoment(cur); } }
+    function redraw() { if (!video) return; if (mode() === 'footage') footFrame(); else frame(video.currentTime); }
+    function seekToKey() {
+      video.pause();
+      video.currentTime = mode() === 'footage' ? footSec(momentOf(st.key).key) : K.overlayTime(st.area, st.key) * dur;
+      if (mode() === 'footage') footFrame();
+    }
 
     function renderViews() {
-      seg.hidden = act.views.length < 2;
-      seg.innerHTML = act.views.map(function (v) {
-        return '<button class="tab' + (v === st.view ? ' active' : '') + '" type="button" data-view="' + v + '">' + VIEW_LABEL(v) + '</button>';
+      var foot = mode() === 'footage';
+      // where a player has real footage it replaces the figure entirely; otherwise the figure views as before
+      var opts = hasFootage() ? [{ v: 'footage', label: 'Real footage', on: true }]
+        : act.views.map(function (v) { return { v: v, label: VIEW_LABEL(v), on: v === st.view }; });
+      seg.hidden = opts.length < 2;
+      seg.innerHTML = opts.map(function (o) {
+        return '<button class="tab' + (o.on ? ' active' : '') + '" type="button" data-view="' + o.v + '">' + o.label + '</button>';
       }).join('');
-      tag.textContent = VIEW_LABEL(st.view) + ' · slow motion';
+      ghostSw.style.display = foot ? 'none' : '';
+      tag.textContent = foot ? 'Real footage · ' + clip.view.toLowerCase() : VIEW_LABEL(st.view) + ' · slow motion';
+      note.hidden = !foot;
+      if (foot) note.innerHTML = '<i class="ph ph-video-camera"></i><span>Real footage from a ' + FOOT.kind.toLowerCase() + ' on ' + MeridianFormat.date(FOOT.recorded) +
+        ' (' + clip.who + ', ' + clip.at + ' into the video), standing in for this ball. The numbers are still sample data until ' +
+        st.pl.name + '’s own sessions are filmed, and the moments are estimated from the footage.</span>';
     }
     function useViewFor(key) { st.view = K.viewFor(st.area, key); }
     function changed() { lastMoment = null; if (ctx.onChange) ctx.onChange(st); }
+    function show() { ensurePlayer(); renderViews(); changed(); seekToKey(); }
 
-    seg.addEventListener('click', function (e) { var b = e.target.closest('[data-view]'); if (!b) return; st.view = b.dataset.view; renderViews(); redraw(); });
+    seg.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-view]'); if (!b) return;
+      if (b.dataset.view === 'footage') st.footage = true; else { st.footage = false; st.view = b.dataset.view; }
+      var was = built; ensurePlayer(); renderViews();
+      if (built !== was) { changed(); seekToKey(); } else redraw();     // a new source has its own moment times
+    });
     host.querySelector('.rp-ghost-sw').addEventListener('change', function (e) { st.ghost = e.target.checked; redraw(); });
 
     var api = {
@@ -92,20 +151,25 @@ window.BioReplay = (function () {
       row: function (key) { return byKey[key || st.key]; },
       count: n, levelOf: levelOf, momentOf: momentOf,
       load: function (o) {
-        var newArea = o.area && o.area !== st.area;
         if (o.area) st.area = o.area;
         if (o.vs) st.vs = o.vs;
         if (o.key) st.key = o.key;
         if (o.i !== undefined && o.i !== null) st.i = +o.i;
         data();
         useViewFor(st.key);                      // pick the view first: the new area may not have the old one
-        if (newArea || !el) buildPlayer();
-        renderViews();
-        changed(); seekToKey();
+        show();
       },
-      select: function (key) { st.key = key; useViewFor(key); renderViews(); changed(); seekToKey(); },
-      go: function (i) { st.i = Math.max(0, Math.min(n() - 1, i)); changed(); seekToKey(); },
-      pause: function () { if (video) video.pause(); }
+      select: function (key) { st.key = key; useViewFor(key); show(); },
+      go: function (i) { st.i = Math.max(0, Math.min(n() - 1, i)); show(); },
+      pause: function () { if (video) video.pause(); },
+      /* for the kinogram */
+      phases: function () { return act.moments; },
+      clipFor: function () { return hasFootage() ? C.footFor(st.pl.id, st.area, st.i) : null; },
+      momentSec: function (key) {
+        var m = act.moments.filter(function (x) { return x.key === key; })[0];
+        return mode() === 'footage' ? footSec(key) : m.t * dur;
+      },
+      seekMoment: function (key) { video.pause(); video.currentTime = api.momentSec(key); redraw(); }
     };
     api.load({ area: ctx.area, vs: ctx.vs, i: ctx.i, key: ctx.key });
     return api;

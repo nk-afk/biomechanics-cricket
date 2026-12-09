@@ -1,5 +1,5 @@
-# Biomechanics · cricket
+# Meridian · cricket biomechanics dashboard (real footage)
 
-Clickable prototype of Meridian's cricket biomechanics dashboard: Squad → Player → single delivery replay, plus Players and Sessions.
-
-All player names and numbers are made up. Static HTML: open `index.html` over HTTP. `design-system/` is a copy of the files these pages use from the Meridian dark design system.
+Prototype for coaches: squad → player → delivery, video first. **Player names and all numbers are sample data.**
+Every bowler and batter plays real clips from one club match (28 Nov 2026, one camera behind one end), standing in for the
+sample balls. Running and fielding views still use a drawn figure. Footage published with the owner’s permission.

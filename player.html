@@ -8,18 +8,22 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=37">
+<link rel="stylesheet" href="app.css?v=90">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=37"></script>
-<script src="common.js?v=37"></script>
-<script src="charts.js?v=37"></script>
+<script src="data.js?v=90"></script>
+<script src="common.js?v=90"></script>
+<script src="charts.js?v=90"></script>
 <script src="design-system/clip-player.js"></script>
-<script src="skeleton.js?v=37"></script>
-<script src="clips.js?v=37"></script>
-<script src="replayer.js?v=37"></script>
-<script src="findings.js?v=37"></script>
+<script src="skeleton.js?v=90"></script>
+<script src="clips/footage.js?v=90"></script>
+<script src="clips.js?v=90"></script>
+<script src="replayer.js?v=90"></script>
+<script src="kinogram.js?v=90"></script>
+<script src="findings.js?v=90"></script>
+<script src="attention.js?v=90"></script>
+<script src="profile.js?v=90"></script>
 </head>
 <body>
 <div class="app">
@@ -54,10 +58,25 @@
       <span class="ph-sub" id="sub"></span>
     </div>
 
+    <div class="view-bar">
+      <div class="segment" id="viewSeg" role="tablist" aria-label="View">
+        <button class="tab" type="button" role="tab" data-view="profile"><i class="ph ph-identification-card"></i> Profile</button>
+        <button class="tab" type="button" role="tab" data-view="session"><i class="ph ph-video"></i> <span id="sessTabLabel">N04 findings</span></button>
+      </div>
+    </div>
+
+    <!-- His one headline and what to do, above both views -->
+    <div id="focus" class="pl-focus"></div>
+
+    <!-- Profile: the whole player across the camp -->
+    <div id="viewProfile" hidden></div>
+
+    <!-- N04: the session, video first -->
+    <div id="viewSession" hidden>
     <!-- 1 · The video: one ball, the measure on the figure -->
     <section class="page-section">
       <div class="grid">
-        <div class="span-8" id="hero"></div>
+        <div class="span-8 hero-col"><div id="hero"></div><div class="card" id="kino"></div></div>
         <div class="card span-4 stack" id="deliv">
           <div class="deliv-head">
             <div class="stack tight">
@@ -89,8 +108,9 @@
       <div class="area-bar"><div class="tabs" role="tablist" id="tabs"></div></div>
       <div id="section"></div>
     </section>
+    </div>
   </main>
 </div>
-<script src="player.js?v=37"></script>
+<script src="player.js?v=90"></script>
 </body>
 </html>
