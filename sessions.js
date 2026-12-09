@@ -1,100 +1,97 @@
-/* Sessions · the preseason camp session by session (the reports' D-27 … N04), with a drawer for each */
+/* Sessions · one overview per trial-camp day (Pragya, 9 Dec): Catapult's session report.
+   The day's totals, the highest and lowest of each key number with the delivery behind it, and
+   every bowler and batter that day. ?day=1|2|3 picks the day (Day 1 one group; Days 2–3 another). */
 (function () {
-  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, C = window.BioClip;
-  var CAMP = B.camp, last = CAMP.length - 1;
+  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI;
+  var val = U.val;
+  U.setNav();
 
-  /* ---- per session: who was there, balls, flags --------------------------------------- */
-  var hist = {}; B.players.forEach(function (p) { hist[p.id] = B.flagHistory(p.id); });
-  var loads = {}; B.players.filter(B.isBowler).forEach(function (p) { loads[p.id] = B.bowlingLoad(p); });
-  var A = window.BioAttention, need = A.need();   // N04: who needs a look, one per player, exactly as on Squad
-  var outN = need.filter(function (x) { return x.status === 'outside'; }).length;
-
-  var sessions = CAMP.map(function (c) {
-    var there = B.players.filter(function (p) { return B.attendanceOf(p.id)[c.k]; });
-    var bowled = Object.keys(loads).reduce(function (s, id) { var d = loads[id].days.filter(function (x) { return x.day === c.day; })[0]; return s + (d && B.attendanceOf(id)[c.k] ? d.balls : 0); }, 0);
-    var batters = there.filter(function (p) { return !B.isBowler(p); }).length;
-    var flaggedAt = function (k) { return B.players.filter(function (p) { return hist[p.id][k]; }); };
-    var flags = flaggedAt(c.k).length, prevIds = c.k ? flaggedAt(c.k - 1).map(function (p) { return p.id; }) : [];
-    var fresh = flaggedAt(c.k).filter(function (p) { return prevIds.indexOf(p.id) === -1; }).length;
-    return Object.assign({}, c, { there: there, missed: B.players.filter(function (p) { return !B.attendanceOf(p.id)[c.k]; }),
-      bowled: c.k === last ? B.players.filter(B.isBowler).reduce(function (s, p) { return s + B.eventsOf(p, 'bowling').length; }, 0) : bowled,
-      faced: c.k === last ? batters * 48 : Math.round(bowled * 1.15), flags: c.k === last ? need.length : flags,
-      fresh: c.k === last ? need.filter(function (x) { return prevIds.indexOf(x.p.id) === -1; }).length : fresh });
-  });
-
-  /* ---- Header -------------------------------------------------------------------------- */
   document.getElementById('ctx').textContent = F.join(S.phase, S.title, F.date(S.date));
-  document.getElementById('pageSub').textContent = F.join(S.phase, CAMP.length + ' sessions', F.dateRange(CAMP[0].date, CAMP[last].date),
-    CAMP.filter(function (c) { return c.type !== 'Nets'; }).length + ' match simulations', 'next: N05, ' + F.date('2027-03-12'));
+  var first = B.days[0].date, last = B.days[B.days.length - 1].date;
+  document.getElementById('pageSub').textContent = F.join('Trial camp · Camp 1', '3 days', F.date(first) + ' – ' + F.date(last), 'Day 1 one group of trialists, Days 2 and 3 another');
 
-  /* ---- Flags per session --------------------------------------------------------------- */
-  var max = Math.max.apply(null, sessions.map(function (s) { return s.flags; }).concat(1));
-  document.getElementById('chart').innerHTML = sessions.map(function (s) {
-    return '<button class="bar' + (s.k === last ? ' active' : '') + '" type="button" data-k="' + s.k + '" data-tip="' + F.join(s.label, F.date(s.date), s.type, s.flags + (s.flags === 1 ? ' player' : ' players') + ' needed a look') + '">' +
-      '<span class="bar-val">' + s.flags + '</span><span class="bar-col" style="height:' + Math.round(4 + s.flags / max * 170) + 'px"></span>' +
-      '<span class="bar-lbl"><b>' + s.label + '</b>' + F.date(s.date, 'day').replace(/ \d{4}$/, '') + '</span></button>';
-  }).join('');
-  document.getElementById('chartNote').textContent = 'N04: ' + need.length + ' players' + (outN ? ' · ' + outN + ' outside their own range' : '');
-
-  /* ---- Next session: what to look for, from the reports ---------------------------------- */
-  document.getElementById('next').innerHTML =
-    '<span class="eyebrow">Next session</span>' +
-    '<div><h3 class="card-title">N05 · Nets</h3><div class="row-sub">' + F.join(F.date('2027-03-12'), '07:00–09:00', S.venue) + '</div></div>' +
-    '<div class="blocks"><span class="pill outline">Block 1 · New ball</span><span class="pill outline">Block 2 · Middle overs</span><span class="pill outline">Block 3 · Death</span></div>' +
-    '<div class="divider"></div><span class="eyebrow">Set up to confirm</span>' +
-    '<div class="watch-list">' +
-      '<a class="watch-row stacked" href="' + U.playerUrl('p02') + '&s=issue"><span class="row-title">Rohan Bhatia · P02</span><span class="row-sub">Two overs of right-arm pace from over the wicket, full on fourth stump. Pattern holds if his front foot lands 9 cm+ across and his head drifts 5 cm+.</span></a>' +
-      '<a class="watch-row stacked" href="' + U.playerUrl('p07') + '&s=action"><span class="row-title">Kabir Sethi · P07</span><span class="row-sub">Bowl him at the death again after 30 balls. If his front knee and shoulder twist move again, it is the spell length, not the ball types.</span></a>' +
-      '<a class="watch-row stacked" href="' + U.playerUrl('p09') + '&s=workload"><span class="row-title">Dev Malhotra · P09</span><span class="row-sub">Bowling load 7:28 at ' + loads.p09.ratio.toFixed(2) + '. Check his planned balls.</span></a>' +
-    '</div>';
-
-  /* ---- N04: who needed a look, one row per player (same as Squad) --------------------------- */
-  function needList() { return '<div class="card fl-list">' + need.map(A.row).join('') + '</div>'; }
-  document.getElementById('reelTitle').textContent = 'N04 · needs a look';
-  document.getElementById('reelNote').textContent = need.length + ' players · one thing each, the rest is on their page';
-  document.getElementById('reel').innerHTML = needList();
-  C.mount(document.getElementById('reel'));
-
-  /* ---- All sessions ---------------------------------------------------------------------------- */
-  var tb = document.querySelector('#sessTable tbody');
-  tb.innerHTML = sessions.slice().reverse().map(function (s) {
-    return '<tr class="clickable" data-k="' + s.k + '" tabindex="0">' +
-      '<td data-sort="' + s.k + '"><div class="row-title">' + s.label + (s.k === last ? ' <span class="pill outline">Latest</span>' : '') + '</div><div class="row-sub">' + (s.k === last ? S.title : s.type + ' session') + '</div></td>' +
-      '<td data-sort="' + s.date + '">' + F.date(s.date) + '</td><td>' + s.type + '</td>' +
-      '<td class="num">' + s.there.length + ' of ' + B.players.length + '</td>' +
-      '<td class="num" data-sort="' + s.bowled + '">' + F.num(s.bowled) + '</td>' +
-      '<td class="num" data-sort="' + s.faced + '">' + F.num(s.faced) + '</td>' +
-      '<td class="num" data-sort="' + s.flags + '">' + s.flags + (s.fresh ? ' <span class="soft">· ' + s.fresh + ' new</span>' : '') + '</td>' +
-      '<td class="col-act"><i class="ph ph-caret-right soft"></i></td></tr>';
+  /* ---- day switch -------------------------------------------------------------------------------- */
+  document.getElementById('daySeg').innerHTML = B.days.map(function (d) {
+    return '<a class="tab' + (d.n === B.day ? ' active' : '') + '" href="sessions.html' + (d.n === 1 ? '' : '?day=' + d.n) + '"' + (d.n === B.day ? ' aria-current="page"' : '') + '>Day ' + d.n + '</a>';
   }).join('');
 
-  function open(k) {
-    var s = sessions[k], isLast = k === last;
-    document.getElementById('drwTitle').innerHTML = (isLast ? S.title : s.label + ' · ' + s.type) + '<span class="drw-sub">' + F.join(F.date(s.date, 'long'), isLast ? S.time : null) + '</span>';
-    var flaggedNow = isLast ? need : B.players.filter(function (p) { return hist[p.id][k]; }).map(function (p) { return { p: p, f: B.flagsFor(p.id).filter(function (f) { return f.key === 'first_move'; })[0] }; });
-    document.getElementById('drwBody').innerHTML =
-      '<div class="kpis"><div class="kpi"><div class="kpi-num">' + s.there.length + '</div><div class="kpi-label">Players</div></div>' +
-        '<div class="kpi"><div class="kpi-num">' + F.num(s.bowled) + '</div><div class="kpi-label">Balls bowled</div></div>' +
-        '<div class="kpi"><div class="kpi-num">' + s.flags + '</div><div class="kpi-label">Needed a look</div></div></div>' +
-      (isLast ? '<div class="stack"><span class="eyebrow">Conditions</span><div class="glance-cond"><span><i class="ph ph-map-pin"></i>' + S.venue + '</span><span><i class="ph ph-sun"></i>' + S.weather + '</span>' +
-        S.nets.map(function (n) { return '<span><i class="ph ph-rectangle"></i>' + n.id + ' · ' + n.block + ' · ' + n.pitch + '</span>'; }).join('') + '<span><i class="ph ph-video-camera"></i>' + S.coverage + '</span></div></div>' : '') +
-      '<div class="stack"><span class="eyebrow">Needed a look</span>' +
-        (isLast ? needList() :
-         flaggedNow.length ? '<div class="drw-list">' + flaggedNow.map(function (x) {
-           return '<a class="list-row" href="' + U.playerUrl(x.p.id) + '&s=quick"><span class="avatar">' + x.p.code + '</span><div class="grow"><div class="row-title">' + x.p.name + '</div><div class="row-sub">' + x.f.marker + '</div></div>' + A.mark('watch') + '<i class="ph ph-caret-right chev"></i></a>';
-         }).join('') + '</div><p class="chart-note">Clips are kept for the latest session in this sample.</p>' :
-         '<div class="empty sm"><span class="empty-ic"><i class="ph ph-check-circle"></i></span><span class="empty-title">Nobody needed a look</span><span class="empty-text">Every measure was inside each player’s camp range.</span></div>') + '</div>' +
-      '<div class="stack"><span class="eyebrow">Missed</span><p class="row-sub">' + (s.missed.length ? s.missed.map(function (p) { return p.code + ' ' + p.name; }).join(', ') : 'Everyone was there') + '</p></div>';
-    document.getElementById('drwFoot').innerHTML = isLast
-      ? '<button class="btn ghost" type="button" data-close>Close</button><a class="btn primary" href="index.html"><i class="ph ph-users-three"></i>Open squad view</a>'
-      : '<span class="soft drw-note">The squad view shows the latest session</span><button class="btn ghost" type="button" data-close>Close</button>';
-    MeridianDialog.open('sessDrawer');
-    C.mount(document.getElementById('drwBody'));
+  /* ---- the day's numbers ------------------------------------------------------------------------- */
+  var bowlers = B.players.filter(B.isBowler), batters = B.players.filter(function (p) { return !B.isBowler(p); });
+  var rows = B.players.map(function (p) {
+    var D = B.deliveries(p), L = B.runningLoad(p), pace = D.filter(function (d) { return d.type !== 'SL'; });
+    var o = { p: p, D: D, L: L };
+    if (D.length) {
+      o.fast = pace.reduce(function (m, d) { return d.ballSpeed > m.ballSpeed ? d : m; });
+      o.avg = B.mean(pace.map(function (d) { return d.ballSpeed; }));
+      o.run = D.reduce(function (m, d) { return d.maxRunup > m.maxRunup ? d : m; });
+      o.load = D.reduce(function (a, d) { return a + d.load; }, 0);
+      o.impact = D.reduce(function (m, d) { return d.peakAccel > m.peakAccel ? d : m; });
+    } else {
+      var ev = B.eventsOf(p, 'batting'), played = ev.filter(function (e) { return e.outcome !== 'left'; });
+      o.faced = ev.length; o.fs = played.filter(function (e) { return e.outcome === 'false'; }).length;
+      o.ctrl = Math.round(100 * played.filter(function (e) { return e.outcome === 'control'; }).length / (played.length || 1));
+    }
+    return o;
+  });
+  var bRows = rows.filter(function (r) { return r.D.length; }), tRows = rows.filter(function (r) { return !r.D.length; });
+  var sum = function (list, f) { return list.reduce(function (a, r) { return a + f(r); }, 0); };
+
+  document.getElementById('dayTitle').textContent = 'Day ' + B.day + ' · ' + F.date(S.date);
+  document.getElementById('dayNote').textContent = F.join(S.time, S.venue, B.day === 3 ? 'same players as Day 2' : B.day === 2 ? 'new group of trialists' : null);
+  var topRun = rows.reduce(function (m, r) { return r.L.topSpeed > m.L.topSpeed ? r : m; });
+  document.getElementById('dayKpis').innerHTML = [
+    { n: B.players.length, label: 'Players', sub: bowlers.length + ' bowlers · ' + batters.length + ' batters' },
+    { n: sum(bRows, function (r) { return r.D.length; }), label: 'Deliveries bowled' },
+    { n: sum(tRows, function (r) { return r.faced; }), label: 'Balls faced' },
+    { n: F.num(sum(rows, function (r) { return r.L.distance; })), label: 'Distance, m', sub: 'all players' },
+    { n: val(topRun.L.topSpeed, '', 1).trim(), label: 'Top speed, km/h', sub: topRun.p.name + ' · ' + topRun.p.code }
+  ].map(function (k) { return '<div class="kpi"><div class="kpi-num">' + k.n + '</div><div class="kpi-label">' + k.label + '</div>' + (k.sub ? '<div class="kpi-sub">' + k.sub + '</div>' : '') + '</div>'; }).join('');
+
+  /* ---- highs and lows: each card is one number, highest and lowest, and the delivery behind it ---- */
+  function watchHref(p, d, key) { return U.playerUrl(p.id) + '&g=biomech&area=bowling&i=' + d.i + '&m=' + key; }
+  function extreme(list, f, hi) { return list.reduce(function (m, x) { return (hi ? f(x) > f(m) : f(x) < f(m)) ? x : m; }); }
+  function perBall(key, label, unit, dp, m, noSlow) {         // over every delivery of every pace bowler (spin is a different scale)
+    var all = []; bRows.forEach(function (r) { if (r.p.role === 'pace') r.D.forEach(function (d) { if (!noSlow || d.type !== 'SL') all.push({ p: r.p, d: d }); }); });
+    if (!all.length) return '';
+    var f = function (x) { return x.d[key]; }, h = extreme(all, f, true), l = extreme(all, f, false);
+    var line = function (word, x) {
+      return '<a class="watch-row stacked" href="' + watchHref(x.p, x.d, m) + '"><span class="row-title">' + word + ' · ' + val(x.d[key], unit, dp) + '</span>' +
+        '<span class="row-sub">' + x.p.name + ' · ' + x.p.code + ' · ' + x.d.label + '</span></a>';
+    };
+    return card(label, line('Highest', h) + line('Lowest', l));
   }
-  function fromEvent(e) { var t = e.target.closest('[data-k]'); return t ? +t.dataset.k : null; }
-  document.getElementById('chart').addEventListener('click', function (e) { var k = fromEvent(e); if (k !== null) open(k); });
-  tb.addEventListener('click', function (e) { var k = fromEvent(e); if (k !== null) open(k); });
-  tb.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var k = fromEvent(e); if (k !== null) open(k); } });
-  var q = new URLSearchParams(location.search).get('s');
-  if (q) { var hit = CAMP.filter(function (c) { return c.label === q; })[0]; if (hit) open(hit.k); }
+  function perPlayer(f, label, unit, dp, tab) {                // one number per player
+    var h = extreme(rows, f, true), l = extreme(rows, f, false);
+    var line = function (word, r) {
+      return '<a class="watch-row stacked" href="' + U.playerUrl(r.p.id) + '&g=' + tab + '"><span class="row-title">' + word + ' · ' + val(f(r), unit, dp) + '</span>' +
+        '<span class="row-sub">' + r.p.name + ' · ' + r.p.code + ' · ' + B.roles[r.p.role] + '</span></a>';
+    };
+    return card(label, line('Highest', h) + line('Lowest', l));
+  }
+  function card(label, inner) { return '<div class="card span-4 stack"><span class="eyebrow">' + label + '</span><div class="watch-list">' + inner + '</div></div>'; }
+  document.getElementById('highs').innerHTML =
+    perBall('ballSpeed', 'Ball speed · pace bowlers', 'km/h', 1, 'pace', true) +
+    perBall('maxRunup', 'Run-up speed · pace bowlers', 'km/h', 1, 'runup') +
+    perBall('peakAccel', 'Impact at front-foot landing · pace bowlers', 'g', 1, 'pace') +
+    perBall('load', 'Load per ball · pace bowlers', '', 1, 'pace') +
+    perPlayer(function (r) { return r.L.topSpeed; }, 'Top running speed', 'km/h', 1, 'running') +
+    perPlayer(function (r) { return r.L.distance; }, 'Distance covered', 'm', 0, 'running');
+
+  /* ---- every player ------------------------------------------------------------------------------- */
+  function who(p) {
+    return '<td data-sort="' + p.code + '"><div class="cell-player"><span class="pc-ava">' + p.short + '</span><div><span class="pc-name">' + p.name + ' · ' + p.code + '</span><span class="pc-sub">' + p.style + '</span></div></div></td>';
+  }
+  function num(v, dp, sort) { return '<td class="num" data-sort="' + (sort !== undefined ? sort : v) + '">' + (dp === undefined ? v : val(v, '', dp).trim()) + '</td>'; }
+  document.querySelector('#bowlTable tbody').innerHTML = bRows.map(function (r) {
+    return '<tr class="clickable" data-href="' + U.playerUrl(r.p.id) + '&g=bowling" tabindex="0">' + who(r.p) + num(r.D.length) + num(r.fast.ballSpeed, 1) + num(r.avg, 1) +
+      num(r.run.maxRunup, 1) + num(Math.round(r.load)) + num(r.impact.peakAccel, 1) + num(F.num(r.L.distance), undefined, r.L.distance) + '</tr>';
+  }).join('');
+  document.querySelector('#batTable tbody').innerHTML = tRows.map(function (r) {
+    return '<tr class="clickable" data-href="' + U.playerUrl(r.p.id) + '&g=bowling" tabindex="0">' + who(r.p) + num(r.faced) + num(r.ctrl + '%', undefined, r.ctrl) + num(r.fs) +
+      num(F.num(r.L.distance), undefined, r.L.distance) + num(r.L.topSpeed, 1) + '</tr>';
+  }).join('');
+  [].forEach.call(document.querySelectorAll('tr[data-href]'), function (tr) {
+    tr.addEventListener('click', function () { location.href = tr.dataset.href; });
+    tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') location.href = tr.dataset.href; });
+  });
 })();

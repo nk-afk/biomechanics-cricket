@@ -39,7 +39,8 @@ window.BioClip = (function () {
   function FOOT() { var f = window.BIO_FOOTAGE; return f && f.clips && f.assign ? f : null; }
   var footIdx = null;
   function footList(pid, area) {
-    var f = FOOT(); if (!f || !f.assign[pid]) return [];
+    var f = FOOT(); if (f && !f.assign[pid]) pid = (B.footAlias || {})[pid];      // day 2–3 trialists borrow day-1 clips for now
+    if (!f || !pid || !f.assign[pid]) return [];
     if (!footIdx) { footIdx = {}; f.clips.forEach(function (c) { footIdx[c.id] = c; }); }
     return f.assign[pid].map(function (id) { return footIdx[id]; }).filter(function (c) { return c && c.area === area; });
   }

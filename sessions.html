@@ -8,19 +8,19 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=90">
+<link rel="stylesheet" href="app.css?v=104">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=90"></script>
-<script src="common.js?v=90"></script>
-<script src="skeleton.js?v=90"></script>
-<script src="clips/footage.js?v=90"></script>
-<script src="clips.js?v=90"></script>
-<script src="charts.js?v=90"></script>
-<script src="findings.js?v=90"></script>
-<script src="attention.js?v=90"></script>
+<script src="data.js?v=104"></script>
+<script src="common.js?v=104"></script>
+<script src="skeleton.js?v=104"></script>
+<script src="clips/footage.js?v=104"></script>
+<script src="clips.js?v=104"></script>
+<script src="charts.js?v=104"></script>
+<script src="findings.js?v=104"></script>
+<script src="attention.js?v=104"></script>
 </head>
 <body>
 <div class="app">
@@ -42,45 +42,51 @@
     </header>
 
     <div class="page-head">
-      <div class="ph-row"><h1 class="ph-title">Sessions</h1></div>
+      <div class="ph-row"><h1 class="ph-title">Sessions</h1><div class="segment" id="daySeg" aria-label="Day"></div></div>
       <span class="ph-sub" id="pageSub"></span>
     </div>
 
-
+    <!-- One overview per trial day (Catapult's session report): totals, highs and lows, every player -->
     <section class="page-section">
-      <div class="grid">
-        <div class="card span-8 chart-card">
-          <div class="chart-head">
-            <span class="eyebrow">Players who needed a look<span class="chart-unit">per session · outside their own range or to watch</span></span>
-            <span class="soft" id="chartNote"></span>
-          </div>
-          <div class="barchart sess-chart" id="chart"></div>
-        </div>
-        <div class="card outline span-4 stack" id="next"></div>
-      </div>
+      <div class="sec-head"><h2 class="sec-title" id="dayTitle"></h2><span class="soft" id="dayNote"></span></div>
+      <div class="kpis" id="dayKpis"></div>
     </section>
 
     <section class="page-section">
-      <div class="sec-head"><h2 class="sec-title" id="reelTitle"></h2><span class="soft" id="reelNote"></span></div>
-      <div id="reel"></div>
+      <div class="sec-head"><h2 class="sec-title">Highs and lows</h2><span class="soft">Across today's players · select one to open that delivery or player</span></div>
+      <div class="grid" id="highs"></div>
     </section>
 
-    <section class="page-section">
-      <div class="sec-head">
-        <h2 class="sec-title">All sessions</h2>
-        <span class="soft">Select a session to see who was there and who needed a look</span>
-      </div>
+    <section class="page-section" id="bowlSec">
+      <div class="sec-head"><h2 class="sec-title">Bowlers</h2><span class="soft">Select a bowler to open his day</span></div>
       <div class="table-wrap">
-        <table class="dtable" data-sortable id="sessTable">
+        <table class="dtable" data-sortable id="bowlTable">
           <thead><tr>
-            <th class="sortable">Session</th>
-            <th class="sortable">Date</th>
-            <th>Type</th>
-            <th class="num">Players</th>
-            <th class="sortable num">Balls bowled</th>
+            <th class="sortable">Player</th>
+            <th class="sortable num">Deliveries</th>
+            <th class="sortable num">Fastest ball, km/h</th>
+            <th class="sortable num">Average ball speed, km/h</th>
+            <th class="sortable num">Top run-up speed, km/h</th>
+            <th class="sortable num">Load</th>
+            <th class="sortable num">Peak impact, g</th>
+            <th class="sortable num">Distance, m</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="page-section" id="batSec">
+      <div class="sec-head"><h2 class="sec-title">Batters</h2><span class="soft">Select a batter to open his day</span></div>
+      <div class="table-wrap">
+        <table class="dtable" data-sortable id="batTable">
+          <thead><tr>
+            <th class="sortable">Player</th>
             <th class="sortable num">Balls faced</th>
-            <th class="sortable num">Needed a look</th>
-            <th class="col-act"></th>
+            <th class="sortable num">In control</th>
+            <th class="sortable num">False shots</th>
+            <th class="sortable num">Distance, m</th>
+            <th class="sortable num">Top speed, km/h</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -98,6 +104,6 @@
   <div class="drw-foot" id="drwFoot"></div>
 </dialog>
 
-<script src="sessions.js?v=90"></script>
+<script src="sessions.js?v=104"></script>
 </body>
 </html>

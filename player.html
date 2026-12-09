@@ -8,22 +8,23 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=90">
+<link rel="stylesheet" href="app.css?v=104">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=90"></script>
-<script src="common.js?v=90"></script>
-<script src="charts.js?v=90"></script>
+<script src="data.js?v=104"></script>
+<script src="common.js?v=104"></script>
+<script src="charts.js?v=104"></script>
 <script src="design-system/clip-player.js"></script>
-<script src="skeleton.js?v=90"></script>
-<script src="clips/footage.js?v=90"></script>
-<script src="clips.js?v=90"></script>
-<script src="replayer.js?v=90"></script>
-<script src="kinogram.js?v=90"></script>
-<script src="findings.js?v=90"></script>
-<script src="attention.js?v=90"></script>
-<script src="profile.js?v=90"></script>
+<script src="skeleton.js?v=104"></script>
+<script src="clips/footage.js?v=104"></script>
+<script src="clips/poses2d.js?v=104"></script>
+<script src="clips.js?v=104"></script>
+<script src="replayer.js?v=104"></script>
+<script src="kinogram.js?v=104"></script>
+<script src="findings.js?v=104"></script>
+<script src="attention.js?v=104"></script>
+<script src="profile.js?v=104"></script>
 </head>
 <body>
 <div class="app">
@@ -50,6 +51,7 @@
       <div class="ph-row">
         <h1 class="ph-title" id="title"></h1>
         <div class="ph-actions">
+          <div class="segment" id="daySeg" aria-label="Day" hidden></div>
           <a class="icon-btn" id="prevBtn" href="#" aria-label="Previous player" data-tip="Previous player"><i class="ph ph-caret-left"></i></a>
           <span class="soft num" id="pos"></span>
           <a class="icon-btn" id="nextBtn" href="#" aria-label="Next player" data-tip="Next player"><i class="ph ph-caret-right"></i></a>
@@ -60,8 +62,10 @@
 
     <div class="view-bar">
       <div class="segment" id="viewSeg" role="tablist" aria-label="View">
+        <button class="tab" type="button" role="tab" data-view="session" data-group="running"><i class="ph ph-person-simple-run"></i> Running &amp; movement load</button>
+        <button class="tab" type="button" role="tab" data-view="session" data-group="bowling"><i class="ph ph-baseball"></i> <span id="bowlTabLabel">Bowling &amp; throwing</span></button>
+        <button class="tab" type="button" role="tab" data-view="session" data-group="biomech"><i class="ph ph-person-arms-spread"></i> Biomechanics</button>
         <button class="tab" type="button" role="tab" data-view="profile"><i class="ph ph-identification-card"></i> Profile</button>
-        <button class="tab" type="button" role="tab" data-view="session"><i class="ph ph-video"></i> <span id="sessTabLabel">N04 findings</span></button>
       </div>
     </div>
 
@@ -73,8 +77,8 @@
 
     <!-- N04: the session, video first -->
     <div id="viewSession" hidden>
-    <!-- 1 · The video: one ball, the measure on the figure -->
-    <section class="page-section">
+    <!-- 1 · The video: one ball, the measure on the figure (Biomechanics tab only) -->
+    <section class="page-section" id="heroSec">
       <div class="grid">
         <div class="span-8 hero-col"><div id="hero"></div><div class="card" id="kino"></div></div>
         <div class="card span-4 stack" id="deliv">
@@ -91,19 +95,14 @@
           </div>
           <div class="ball-ctx" id="dCtx"></div>
           <div class="divider"></div>
-          <div class="chart-head"><span class="eyebrow">At this moment<span class="chart-unit" id="momName"></span></span></div>
+          <div class="chart-head"><span class="eyebrow" id="sumHead">This delivery</span></div>
+          <dl class="pf-facts" id="sumFacts"></dl>
           <div class="mrows" id="momRows"></div>
         </div>
       </div>
     </section>
 
-    <!-- 2 · Findings: every report question, answered, with its clip -->
-    <section class="page-section">
-      <div class="sec-head"><h2 class="sec-title">Findings</h2><span class="soft" id="fNote"></span></div>
-      <div class="grid" id="findings"></div>
-    </section>
-
-    <!-- 3 · One finding in full -->
+    <!-- 2 · Each section in full, its clip inside it (no separate Findings row) -->
     <section class="page-section" id="detail">
       <div class="area-bar"><div class="tabs" role="tablist" id="tabs"></div></div>
       <div id="section"></div>
@@ -111,6 +110,11 @@
     </div>
   </main>
 </div>
-<script src="player.js?v=90"></script>
+<!-- A clip, larger: Running and Bowling tabs have no video on the page, so a clip opens here -->
+<dialog class="dialog xl" id="clipDlg" aria-labelledby="clipDlgTitle">
+  <div class="dlg-head"><h2 class="dlg-title" id="clipDlgTitle">Clip</h2><button class="icon-btn dlg-close" type="button" data-close aria-label="Close"><i class="ph ph-x"></i></button></div>
+  <div class="dlg-body"><div id="clipHost"></div></div>
+</dialog>
+<script src="player.js?v=104"></script>
 </body>
 </html>

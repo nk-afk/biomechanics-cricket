@@ -5,7 +5,7 @@
      question → one-line answer → evidence (camera-tagged) → insight →
      for the coach → limits · "In testing" where the measure is still being
      baselined · the clip that shows it.
-   P07 (Bowler Report 2.1–2.8) and P02 (Batter Report 3.1–3.7) are written from
+   D1-P07 (Bowler Report 2.1–2.8) and D1-P02 (Batter Report 3.1–3.7) are written from
    the reports. Every other player gets the same sections, generated from their
    own data. Running and fielding come from the RR doc's scope.
 
@@ -84,33 +84,32 @@ window.BioFindings = (function () {
   }
 
   /* ============================================================================
-     P07 · Bowler Report 2.1–2.8
+     D1-P07 · Bowler Report 2.1–2.8
      ============================================================================ */
   var P07_ON_PLAN = ['4 in box', '1 in box', '2 in box', '2 at 8–10 m', '2 at 8–10 m', '1 yorker', '2 yorker'];
-  var P07_BATTERS = ['P01', 'P01', 'P02', 'P05', 'P03 / P05', 'P04', 'P06'];
+  var P07_BATTERS = ['D1-P01', 'D1-P01', 'D1-P02', 'D1-P05', 'D1-P03 / D1-P05', 'D1-P04', 'D1-P06'];
   function p07(p) {
     var R = rowsOf(p, 'bowling'), ev = R._ev, L = B.bowlingLoad(p), clipLate = function (k) { return { area: 'bowling', i: worstOf(R[k], function (i) { return i >= 30; }), key: k }; };
     return [
-      { id: 'session', tab: 'Session', no: '2.1', q: 'What did he bowl, over by over?', level: 'outside', cams: [CAM.side, CAM.behind],
-        a: '42 balls to plan, 7 false shots drawn and 1 possible dismissal. His last two overs stand out: shoulders twisting more than his camp normal and front leg bending more, with a slower run-up in his final over.',
-        insight: 'His first five overs matched his camp normal: 135.9 km/h and shoulder twist inside his range. Overs 6 and 7 were the death block. His shoulder twist and front knee moved in both, and in over 7 his run-up slowed too.',
-        coach: 'Action, Speed and Release show what changed in his action and release, and check whether it was the death-block ball types or how many balls he had already bowled.',
-        foot: 'Right-arm fast. Bowled in Net 1 with P09, alternate overs. Batters faced: P01, P02, P03, P04, P05, P06.',
-        clip: clipLate('front_knee'),
+      { id: 'session', tab: 'Session', no: '2.1', q: 'What did he bowl, over by over?', level: 'watch', cams: [CAM.side, CAM.behind],
+        a: '42 balls to plan, 7 false shots drawn and 1 possible dismissal. His pace held for five overs; in his final over his run-up slowed.',
+        insight: 'His first five overs averaged 135.9 km/h. Overs 6 and 7 were the death block, and in over 7 his run-up was slower too.',
+        coach: 'Speed shows whether the slower run-up cost him pace late in the spell. The Biomechanics tab shows what changed in his action.',
+        foot: 'Right-arm fast. Bowled in Net 1 with D1-P09, alternate overs. Batters faced: D1-P01, D1-P02, D1-P03, D1-P04, D1-P05, D1-P06.',
+        clip: clipLate('runup'),
         body: function (ctx) {
           var overs = [1, 2, 3, 4, 5, 6, 7].map(function (o) { return ev.filter(function (e) { return e.over === o; }); });
           return kpis([{ n: '42', label: 'Balls bowled', sub: 'plan 42' }, { n: '136.1', label: 'km/h, pace balls', sub: 'camp top 143.5' },
-                       { n: '7 of 37', label: 'False shots drawn', sub: 'of balls played' }, { n: '28.5°', label: 'Shoulder twist, last 12', sub: 'camp range 22–27°', cls: 'bad' }]) +
+                       { n: '7 of 37', label: 'False shots drawn', sub: 'of balls played' }, { n: '1', label: 'Possible dismissal' }]) +
             conditions(['Net 1']) +
             block('Over by over', [CAM.side, CAM.behind], table(
-              ['Over', 'Plan', 'Batters', 'Balls', 'Pace km/h', 'On plan', 'False shots', 'Shoulder twist °', 'Front knee °', 'Run-up m/s'],
+              ['Over', 'Plan', 'Batters', 'Balls', 'Pace km/h', 'On plan', 'False shots', 'Run-up m/s'],
               overs.map(function (o, k) {
                 var pace = B.round(B.mean(o.filter(function (e) { return e.type !== 'SL'; }).map(function (e) { return e.vals.pace; })), 1);
-                var tw = B.round(B.mean(o.map(function (e) { return e.vals.shoulder_twist; })), 1), kn = Math.round(B.mean(o.map(function (e) { return e.vals.front_knee; })));
                 var ru = B.round(B.mean(o.filter(function (e) { return e.type !== 'SL'; }).map(function (e) { return e.vals.runup; })), 2);
                 return { i: o[0].i, cells: ['Over ' + (k + 1), o[0].plan, P07_BATTERS[k], '<span class="mono">' + o.map(function (e) { return e.type; }).join(' ') + '</span>', val(pace, '', 1).trim(), P07_ON_PLAN[k],
-                  o.filter(function (e) { return e.outcome === 'false'; }).length, out(tw, R.shoulder_twist.range, '', 1), out(kn, R.front_knee.range, '', 0), out(ru, R.runup.range, '', 2)] };
-              }), { num: [4, 6, 7, 8, 9] }),
+                  o.filter(function (e) { return e.outcome === 'false'; }).length, out(ru, R.runup.range, '', 2)] };
+              }), { num: [4, 6, 7] }),
               'Balls: S stock, SL slower ball (off-cutter), B bouncer, Y yorker, WY wide yorker. Pace and run-up leave out slower balls. On plan: Block 1 good length in the corridor, Block 2 8–10 m, Block 3 0–2 m. Red: outside his camp range. Select an over to play its first ball.');
         } },
 
@@ -122,7 +121,7 @@ window.BioFindings = (function () {
         clip: clipLate('front_knee'),
         body: function () {
           return kpis([{ n: L.sevenDay, label: '7-day balls' }, { n: L.avg28, label: '28-day weekly average' }, { n: L.ratio.toFixed(2), label: '7:28, uncoupled' }, { n: '10 of 42', label: 'Max-effort balls today', sub: '≥95% of camp top speed' }]) +
-            '<div class="rpt-two">' + block('Balls per day, last 28 days', [], C.days({ days: L.days }), 'Day 0 is N04. Days with no bar were rest, gym or batting-only days.') +
+            '<div class="rpt-two">' + block('Balls per day, last 28 days', [], C.days({ days: L.days }), 'Day 0 is today. Days with no bar were rest, gym or batting-only days.') +
             block('By week', [], table(['Week', 'Days', 'Balls'], [['Week 1', '−27 to −21', 83], ['Week 2', '−20 to −14', 108], ['Week 3', '−13 to −7', 112], ['Week 4', '−6 to 0', 162]], { num: [2] }) +
               table(['Session', 'Balls', 'Pace km/h', 'Good length'], [['D-11', 41, '136.8', '49%'], ['D-9', 37, '136.6', '40%'], ['D-6', 41, '136.7', '43%'], ['D-4', 36, '136.4', '49%'], ['D-2', 43, '136.8', '47%'], [{ v: '<b>N04</b>' }, 42, '136.1', '40%']], { num: [1, 2, 3] })) + '</div>';
         } },
@@ -174,7 +173,7 @@ window.BioFindings = (function () {
                 axis: twist.map(function (_, k) { return { at: k, text: 'Over ' + (k + 1) }; }), big: true, height: 140 }), 'Shaded: his camp range.') +
             block('Was it the death-over ball types? His earlier death blocks at camp', [], table(['Session', 'Balls before the block', 'Shoulder twist', 'Front knee', 'Pace km/h'],
               [['D-13', 18, '25°', '158°', '135.7'], ['D-9', 24, '24°', '158°', '134.4'], ['D-6', 30, '24°', '157°', '136.0'], ['D-2', 24, '25°', '158°', '134.9'],
-               [{ v: '<b>N04</b>' }, 30, out(28, R.shoulder_twist.range, '°', 0), out(153, R.front_knee.range, '°', 0), '133.6']], { num: [1, 2, 3, 4] })) + '</div>' +
+               [{ v: '<b>Today</b>' }, 30, out(28, R.shoulder_twist.range, '°', 0), out(153, R.front_knee.range, '°', 0), '133.6']], { num: [1, 2, 3, 4] })) + '</div>' +
             block('Every action measure against his camp range', [CAM.side, CAM.behind], rangeRowsOf(R, ['rear_hip', 'shoulder_twist', 'front_knee', 'pelvis', 'separation', 'side_bend'], { first: 'Session', second: 'Last 12' }).replace(/x/, 'x'),
               'Filled dot: session average. Open circle: his last 12 balls. Shaded: his camp range. Rear hip and pelvis come from the RR doc’s action markers and are still being baselined. Select a measure to see it on the figure.');
         } },
@@ -241,15 +240,15 @@ window.BioFindings = (function () {
   }
 
   /* ============================================================================
-     P02 · Batter Report 3.1–3.7
+     D1-P02 · Batter Report 3.1–3.7
      ============================================================================ */
   function p02(p) {
     var R = rowsOf(p, 'batting'), ev = R._ev;
     var angledIdx = function (k) { return { area: 'batting', i: worstOf(R[k], function (i) { return ev[i].faced === 'angled'; }), key: k }; };
     return [
       { id: 'session', tab: 'Session', no: '3.1', q: 'What did he face, and how did he handle each bowler?', level: 'watch', cams: [CAM.front, CAM.behind],
-        a: '81% control with 8 false shots, above his camp range of 11–15%. Most came against P09 in Block 1 and against spin at the death.',
-        foot: 'Left-handed opener. Block 1 in Net 1 (P07, P09), Block 2 in Net 2 (P08, P10), Block 3 in Net 3 (P11, P12).',
+        a: '81% control with 8 false shots, above his camp range of 11–15%. Most came against D1-P09 in Block 1 and against spin at the death.',
+        foot: 'Left-handed opener. Block 1 in Net 1 (D1-P07, D1-P09), Block 2 in Net 2 (D1-P08, D1-P10), Block 3 in Net 3 (D1-P11, D1-P12).',
         clip: { area: 'batting', i: 12, key: 'foot_across' },
         body: function () {
           var by = ['p07', 'p08', 'p09', 'p10', 'p11', 'p12'].map(function (id) {
@@ -264,9 +263,9 @@ window.BioFindings = (function () {
             conditions() +
             block('By bowler', [CAM.front, CAM.behind], table(['Bowler', 'Style', 'Block', 'Faced', 'Left', 'Control', 'False shots', 'Possible dismissals'], by, { num: [3, 4, 5, 6, 7] }), 'Select a bowler to play his first ball to him.') +
             '<div class="rpt-two">' + block('Possible dismissals', [], table(['Time', 'Bowler', 'Type', 'Shot and ball'], [
-              { i: 7, cells: ['0:41:28', 'P07', 'Edge, keeper or slip zone', 'Back-foot defence, good, corridor'] },
-              { i: 12, cells: ['0:46:11', 'P09', 'Edge, keeper or slip zone', 'Flick, good, stumps'] },
-              { i: 44, cells: ['1:34:49', 'P12', 'Bowled or LBW line', 'Lofted drive, good, stumps'] }]), 'Select one to play it.') +
+              { i: 7, cells: ['0:41:28', 'D1-P07', 'Edge, keeper or slip zone', 'Back-foot defence, good, corridor'] },
+              { i: 12, cells: ['0:46:11', 'D1-P09', 'Edge, keeper or slip zone', 'Flick, good, stumps'] },
+              { i: 44, cells: ['1:34:49', 'D1-P12', 'Bowled or LBW line', 'Lofted drive, good, stumps'] }]), 'Select one to play it.') +
             block('Shots', [], table(['Shot', 'Balls', 'In control', 'False'],
               [['Lofted drive', 10, 9, 1], ['Back-foot defence', 9, 8, 1], ['Forward defence', 8, 5, 3], ['Cover drive', 4, 3, 1], ['Leave', 4, 0, 0], ['On drive', 3, 3, 0], ['Back-foot punch', 2, 2, 0],
                ['Pull', 2, 2, 0], ['Sweep', 2, 1, 1], ['Sway / duck', 1, 0, 0], ['Dab to third', 1, 1, 0], ['Flick', 1, 0, 1], ['Straight drive', 1, 1, 0]], { num: [1, 2, 3] })) + '</div>';
@@ -301,7 +300,7 @@ window.BioFindings = (function () {
             '<div class="legend row rc-legend"><span class="legend-item"><span class="rc-key ctrl"></span>In control</span><span class="legend-item"><span class="rc-key false"></span>False shot</span><span class="legend-item"><span class="rc-key left"></span>Left</span></div>' +
             block('False shots by ball', [CAM.behind, CAM.front], table(['Balls played', 'Played', 'False', 'Rate'], [
               { cls: 'hl', cells: ['Right-arm pace, full or good, corridor or stumps', 14, 4, { v: '29%', cls: 'out-val' }] }, ['Right-arm pace, everything else', 6, 0, '0%'], ['Left-arm pace', 5, 0, '0%'],
-              ['Pace above 140 km/h', 4, 1, '25%'], ['Off-spin (P11)', 12, 3, '25%'], ['Wrist-spin (P12)', 6, 1, '17%'], ['P12 googlies', 2, 1, '50%']], { num: [1, 2, 3] }));
+              ['Pace above 140 km/h', 4, 1, '25%'], ['Off-spin (D1-P11)', 12, 3, '25%'], ['Wrist-spin (D1-P12)', 6, 1, '17%'], ['D1-P12 googlies', 2, 1, '50%']], { num: [1, 2, 3] }));
         } },
 
       { id: 'technique', tab: 'Technique', no: '3.4', q: 'How did his technique look today, from stance to finish?', level: 'outside', cams: [CAM.front, CAM.side], testing: true,
@@ -322,7 +321,7 @@ window.BioFindings = (function () {
         foot: 'Ball types from release speed, bowler’s arm and where the ball pitched. Measures are averages over balls played of that type.',
         clip: angledIdx('foot_across'),
         body: function () {
-          var types = [['angled', 'Full or good, stumps or corridor'], ['pace_other', 'Short, wide, or leg side'], ['la_pace', 'P08'], ['quick', 'All from P09'], ['offspin', 'P11'], ['wrist', 'P12']];
+          var types = [['angled', 'Full or good, stumps or corridor'], ['pace_other', 'Short, wide, or leg side'], ['la_pace', 'D1-P08'], ['quick', 'All from D1-P09'], ['offspin', 'D1-P11'], ['wrist', 'D1-P12']];
           var rows = types.map(function (t) {
             var e = ev.filter(function (x) { return x.faced === t[0] && x.outcome !== 'left'; });
             function m(k, dp) { var v = B.mean(e.map(function (x) { return x.vals[k]; })); return v === null ? null : B.round(v, dp); }
@@ -344,11 +343,11 @@ window.BioFindings = (function () {
         body: function () {
           return block('One delivery, second by second', [CAM.front, CAM.side], C.timeline({ rows: [
               { label: 'Balls up to 140 km/h · 25 balls, mean', moveFrom: -0.112, moveTo: -0.005, set: 555, arrive: 0.55 },
-              { label: 'Balls above 140 km/h · 5 balls, all from P09', moveFrom: -0.058, moveTo: 0.05, set: 450, arrive: 0.50 }] }),
+              { label: 'Balls above 140 km/h · 5 balls, all from D1-P09', moveFrom: -0.058, moveTo: 0.05, set: 450, arrive: 0.50 }] }),
               'First movement: his press back and across, from the first frame his back foot moves to the frame it settles. Set and watching: from the end of that movement until the ball reaches the bat.') +
             '<div class="rpt-two">' + block('The same thing in numbers', [], table(['', 'Up to 140', 'Above 140'], [['First movement starts, ms before release', 112, { v: 58, cls: 'out-val' }], ['Already still when the ball is released', '14 of 25', { v: '0 of 5', cls: 'out-val' }],
                 ['Head movement at release, cm/s', '8.9', { v: '14.4', cls: 'out-val' }], ['Time set before the ball arrives, ms', 555, { v: 450, cls: 'out-val' }], ['Front-foot stride, cm', 73, { v: 59, cls: 'out-val' }], ['False shots', '3 of 21', '1 of 4']], { num: [1, 2] })) +
-            block('First movement against 140+ at camp', [], table(['Session', 'ms before release'], [['D-20', 68], ['D-13', 54], ['D-6', 70], ['D-2', 61], [{ v: '<b>N04</b>' }, 58]], { num: [1] }),
+            block('First movement against 140+ at camp', [], table(['Session', 'ms before release'], [['D-20', 68], ['D-13', 54], ['D-6', 70], ['D-2', 61], [{ v: '<b>Today</b>' }, 58]], { num: [1] }),
               'He has started 54–70 ms before release against this pace all camp. So this is how he plays the quickest bowling, not a one-off.') + '</div>';
         } },
 
@@ -370,10 +369,10 @@ window.BioFindings = (function () {
               { key: 'head_off_line', cells: ['&nbsp;&nbsp;&nbsp;Head off the line of the ball, cm', '6.9', out(10.7, R.head_off_line.range, '', 1), '5.2–7.4'] },
               ['False shots', '0 of 11', { v: '4 of 14', cls: 'out-val' }, '']], { num: [1, 2] }), 'Select a step to see it on the figure.');
         },
-        clips: [{ i: 0, key: 'foot_across', title: 'Clip 1 · Beaten off P09', meta: 'Cover drive, full length, front foot 17 cm across · Net 1 · 0:32:57' },
-                { i: 4, key: 'foot_across', title: 'Clip 2 · Beaten off P09', meta: 'Forward defence, full length, front foot 16 cm across · Net 1 · 0:34:54' },
-                { i: 7, key: 'head_drift', title: 'Clip 3 · Edged off P07', meta: 'Back-foot defence, good length · Net 1 · 0:41:28' },
-                { i: 12, key: 'foot_across', title: 'Clip 4 · Edged off P09', meta: 'Flick, good length, front foot 23 cm across · Net 1 · 0:46:11' }] }
+        clips: [{ i: 0, key: 'foot_across', title: 'Clip 1 · Beaten off D1-P09', meta: 'Cover drive, full length, front foot 17 cm across · Net 1 · 0:32:57' },
+                { i: 4, key: 'foot_across', title: 'Clip 2 · Beaten off D1-P09', meta: 'Forward defence, full length, front foot 16 cm across · Net 1 · 0:34:54' },
+                { i: 7, key: 'head_drift', title: 'Clip 3 · Edged off D1-P07', meta: 'Back-foot defence, good length · Net 1 · 0:41:28' },
+                { i: 12, key: 'foot_across', title: 'Clip 4 · Edged off D1-P09', meta: 'Flick, good length, front foot 23 cm across · Net 1 · 0:46:11' }] }
     ];
   }
 
@@ -385,18 +384,18 @@ window.BioFindings = (function () {
     var fs = ev.filter(function (e) { return e.outcome === 'false'; }).length, played = ev.filter(function (e) { return e.outcome !== 'left'; }).length;
     var allNormal = R._rows.every(function (r) { return r.level === 'normal'; });
     return [
-      { id: 'session', tab: 'Session', no: '', q: 'What did he bowl, over by over?', level: allNormal ? 'normal' : 'watch', cams: [CAM.side, CAM.behind],
-        a: ev.length + ' balls in ' + ev[0].net + ', ' + fs + ' false shots drawn from ' + played + ' played. Pace ' + R.pace.current + ' km/h; every action measure inside his camp range.',
-        clip: first('front_knee'),
+      { id: 'session', tab: 'Session', no: '', q: 'What did he bowl, over by over?', level: R.pace.level === 'normal' && R.runup.level === 'normal' ? 'normal' : 'watch', cams: [CAM.side, CAM.behind],
+        a: ev.length + ' balls in ' + ev[0].net + ', ' + fs + ' false shots drawn from ' + played + ' played. Pace ' + R.pace.current + ' km/h, run-up ' + R.runup.current + ' m/s.',
+        clip: first('runup'),
         body: function () {
           var overs = []; ev.forEach(function (e) { (overs[e.over - 1] = overs[e.over - 1] || []).push(e); });
-          return kpis([{ n: ev.length, label: 'Balls bowled' }, { n: val(R.pace.current, '', 1).trim(), label: 'km/h, pace balls' }, { n: fs + ' of ' + played, label: 'False shots drawn' }, { n: L.ratio.toFixed(2), label: '7:28 bowling load', cls: L.level === 'watch' ? 'warn' : '' }]) +
+          return kpis([{ n: ev.length, label: 'Balls bowled' }, { n: val(R.pace.current, '', 1).trim(), label: 'km/h, pace balls' }, { n: fs + ' of ' + played, label: 'False shots drawn' }, { n: val(R.runup.current, '', 2).trim(), label: 'Run-up, m/s' }]) +
             conditions([ev[0].net]) +
-            block('Over by over', [CAM.side, CAM.behind], table(['Over', 'Plan', 'Balls', 'Pace km/h', 'False shots', 'Shoulder twist °', 'Front knee °', 'Separation °', 'Run-up m/s'], overs.map(function (o, k) {
+            block('Over by over', [CAM.side, CAM.behind], table(['Over', 'Plan', 'Balls', 'Pace km/h', 'False shots', 'Run-up m/s'], overs.map(function (o, k) {
               function m(key, dp, ex) { return B.round(B.mean(o.filter(function (e) { return !ex || e.type !== 'SL'; }).map(function (e) { return e.vals[key]; })), dp); }
               return { i: o[0].i, cells: ['Over ' + (k + 1), o[0].plan, '<span class="mono">' + o.map(function (e) { return e.type; }).join(' ') + '</span>', val(m('pace', 1, true), '', 1).trim(), o.filter(function (e) { return e.outcome === 'false'; }).length,
-                out(m('shoulder_twist', 1), R.shoulder_twist.range, '', 1), out(m('front_knee', 0), R.front_knee.range, '', 0), out(m('separation', 0), R.separation.range, '', 0), out(m('runup', 2, true), R.runup.range, '', 2)] };
-            }), { num: [3, 4, 5, 6, 7, 8] }));
+                out(m('runup', 2, true), R.runup.range, '', 2)] };
+            }), { num: [3, 4, 5] }));
         } },
       { id: 'workload', tab: 'Workload', no: '', q: 'How much has he bowled, and how did today fit the build?', level: L.level, cams: [],
         a: L.sevenDay + ' balls in the last 7 days against a 28-day weekly average of ' + L.avg28 + ' (7:28 = ' + L.ratio.toFixed(2) + ').' + (L.level === 'watch' ? ' His week is up sharply on the build.' : ' In line with the planned build.'),
@@ -448,14 +447,61 @@ window.BioFindings = (function () {
   }
 
   /* ---- the RR doc's scope: running load + left/right, throwing --------------------- */
+  var ACC_BANDS = ['Low · 1–2 m/s²', 'Medium · 2–3 m/s²', 'High · 3 m/s² and over'];
+  /* "watch" = open that ball's video on the Biomechanics tab (the only tab with the video) */
+  function watchUrl(p, key) { return function (i) { return U.playerUrl(p.id) + '&g=biomech&area=bowling&i=' + i + '&m=' + key; }; }
+
+  /* ---- Bowling & throwing: every delivery, Catapult's bowling report format --------------- */
+  function deliveries(p) {
+    var D = B.deliveries(p), pace = D.filter(function (d) { return d.type !== 'SL'; });
+    var max = function (k, list) { return (list || D).reduce(function (m, d) { return d[k] > m[k] ? d : m; }); };
+    var fast = max('ballSpeed', pace), ru = max('maxRunup'), load = D.reduce(function (a, d) { return a + d.load; }, 0);
+    var chart = function (key, label, unit, dp) {
+      return '<div><div class="chart-head"><span class="eyebrow">' + label + '<span class="chart-unit">' + unit + '</span></span></div>' +
+        C.bars({ balls: D, bar: { key: key, label: label }, unit: unit, dp: dp, mean: true, zero: key === 'ballSpeed' ? false : undefined, href: watchUrl(p, key === 'maxRunup' ? 'runup' : 'pace'), m: key === 'maxRunup' ? 'runup' : 'pace' }) + '</div>';
+    };
+    return { id: 'deliveries', area: 'bowling', tab: 'Deliveries', no: '', q: 'How did he bowl, delivery by delivery?', level: 'normal', cams: [],
+      a: D.length + ' deliveries. Fastest ball ' + val(fast.ballSpeed, 'km/h', 1) + ', top run-up speed ' + val(ru.maxRunup, 'km/h', 1) + ', ' + Math.round(load) + ' load across the spell. Load is also shown as a share of his highest-load ball today.',
+      clip: { area: 'bowling', i: fast.i, key: 'pace' }, clipTitle: 'His fastest ball · ' + fast.label,
+      body: function () {
+        var mean = function (k) { return B.mean(D.map(function (d) { return d[k]; })); };
+        return kpis([{ n: D.length, label: 'Deliveries' }, { n: val(fast.ballSpeed, '', 1).trim(), label: 'Fastest ball, km/h' }, { n: val(ru.maxRunup, '', 1).trim(), label: 'Top run-up speed, km/h' },
+                     { n: val(mean('avgRunup'), '', 1).trim(), label: 'Average run-up speed, km/h' }, { n: val(mean('rhythm'), '', 1).trim(), label: 'Run-up rhythm, km/h' },
+                     { n: Math.round(load), label: 'Load, whole spell' }, { n: Math.round(mean('trunkRot')), label: 'Trunk rotation, °/s, mean' }]) +
+          block('Run-up speed, delivery by delivery', [], '<div class="chart-head"><span class="eyebrow">Top run-up speed and speed at release<span class="chart-unit">km/h</span></span></div>' +
+            C.bars({ balls: D, bar: { key: 'maxRunup', label: 'Top run-up speed' }, line: { key: 'atRelease', label: 'Run-up speed at release' }, unit: 'km/h', dp: 1, href: watchUrl(p, 'runup'), m: 'runup' }) +
+            '<div class="rpt-two">' + chart('avgRunup', 'Average run-up speed', 'km/h', 1) + chart('rhythm', 'Run-up rhythm', 'km/h', 1) + '</div>',
+            'Rhythm is his top run-up speed minus his average run-up speed: the smaller it is, the more evenly he builds up to the crease.') +
+          block('Intensity of each delivery', [], '<div class="rpt-two">' + chart('load', 'Load per ball', '', 1) + chart('loadPct', 'Load, % of his highest-load ball today', '%', 0) +
+            chart('ballSpeed', 'Ball speed', 'km/h', 1) + chart('peakAccel', 'Peak acceleration at front-foot landing', 'g', 1) + '</div>' +
+            chart('trunkRot', 'Trunk rotation speed', '°/s', 0),
+            'One bar per delivery, in the order he bowled them; a line every over. Slower balls are faded. Select a bar to watch that delivery.');
+      } };
+  }
   function running(p) {
     var R = rowsOf(p, 'running'), L = B.runningLoad(p), flagged = R._rows.filter(function (r) { return r.level !== 'normal'; })[0];
-    return { id: 'running', area: 'running', tab: 'Running', no: '', q: 'How much did he run, and is he moving evenly left and right?', level: flagged ? flagged.level : 'normal', cams: [CAM.side],
-      a: F.num(L.distance) + ' m, ' + L.sprints + ' sprints, top speed ' + L.topSpeed + ' km/h. ' + (flagged ? flagged.flag.text + '.' : 'Left and right inside his camp range.'),
-      testing: true, limits: 'Running load is being checked against Catapult in the camps before it goes live (RR doc).',
-      clip: { area: 'running', i: flagged ? worstOf(flagged) : 0, key: flagged ? flagged.def.key : 'contact_lr' },
+    var DD = B.deliveries(p), fastRun = DD.length ? DD.reduce(function (m, d) { return d.maxRunup > m.maxRunup ? d : m; }) : null;
+    return { id: 'running', area: 'running', tab: 'Running', no: '', q: 'How much did he run, speed up and slow down, and is he moving evenly left and right?', level: flagged ? flagged.level : 'normal', cams: [CAM.side],
+      a: F.num(L.distance) + ' m, ' + L.sprints + ' sprints, ' + L.accels + ' accelerations and ' + L.decels + ' decelerations, top speed ' + L.topSpeed + ' km/h. ' + (flagged ? flagged.flag.text + '.' : 'Left and right inside his camp range.'),
+      clip: fastRun ? { area: 'bowling', i: fastRun.i, key: 'runup' } : { area: 'running', i: flagged ? worstOf(flagged) : 0, key: flagged ? flagged.def.key : 'contact_lr' },
+      clipTitle: fastRun ? 'His fastest run-up · ' + fastRun.label : null,
       body: function () {
-        return kpis([{ n: F.num(L.distance), label: 'Distance, m' }, { n: L.hsr, label: 'High-speed running, m' }, { n: L.sprints, label: 'Sprints' }, { n: L.accels + ' / ' + L.decels, label: 'Accelerations / decelerations' }, { n: L.topSpeed, label: 'Top speed, km/h' }]) +
+        var D = DD;
+        return kpis([{ n: F.num(L.distance), label: 'Distance, m' }, { n: L.topSpeed, label: 'Top speed, km/h' }, { n: L.hsr, label: 'High-speed running, m' }, { n: L.sprints, label: 'Sprints' },
+                     { n: L.accels, label: 'Accelerations' }, { n: L.decels, label: 'Decelerations' }, { n: L.cod, label: 'Changes of direction' }, { n: L.jumps, label: 'Jumps' }]) +
+          block('Distance in each speed band', [], C.bands({ unit: 'm', parts: [
+            { label: 'Walk', sub: '0–7 km/h', v: L.bands[0] }, { label: 'Jog', sub: '7–14 km/h', v: L.bands[1] }, { label: 'Run', sub: '14–20 km/h', v: L.bands[2] },
+            { label: 'High-speed', sub: '20–25 km/h', v: L.bands[3] }, { label: 'Sprint', sub: '25 km/h and over', v: L.bands[4] }] })) +
+          (D.length ? block('Every run-up, delivery by delivery', [],
+            '<div class="rpt-two">' +
+              '<div><div class="chart-head"><span class="eyebrow">Run-up distance<span class="chart-unit">m</span></span></div>' + C.bars({ balls: D, bar: { key: 'runupDist', label: 'Run-up distance' }, unit: 'm', dp: 1, mean: true, href: watchUrl(p, 'runup'), m: 'runup' }) + '</div>' +
+              '<div><div class="chart-head"><span class="eyebrow">Top speed in the run-up<span class="chart-unit">km/h</span></span></div>' + C.bars({ balls: D, bar: { key: 'maxRunup', label: 'Top run-up speed' }, unit: 'km/h', dp: 1, mean: true, href: watchUrl(p, 'runup'), m: 'runup' }) + '</div>' +
+            '</div>', 'One bar per delivery, in the order he bowled them; a line every over. Slower balls are faded. Select a bar to watch that delivery.') : '') +
+          block('Accelerations and decelerations', [CAM.side], table(['Intensity', 'Accelerations', 'Decelerations'],
+            ACC_BANDS.map(function (b, k) { return [b, L.accBands[k], L.decBands[k]]; }).concat([{ cells: ['<b>Total</b>', '<b>' + L.accels + '</b>', '<b>' + L.decels + '</b>'] }, ['Hardest, m/s²', L.maxAccel, '−' + L.maxDecel]]),
+            { num: [1, 2] }), 'Counted from the tracking data whenever his speed changes faster than 1 m/s². Decelerations put more load through the legs than accelerations, so the high band matters most.') +
+          block('Work and load', [], kpis([{ n: '1 : ' + (1 / L.workRest).toFixed(1), label: 'Work : rest' }, { n: F.num(L.energy), label: 'Energy, kcal' },
+                                           { n: F.num(L.hml), label: 'High metabolic load distance, m' }, { n: L.loadIdx, label: 'Load index' }])) +
           block('Left vs right, against his camp range', [CAM.side], rangeRowsOf(R, ['stride_lr', 'contact_lr', 'landing_lr', 'pushoff_lr', 'top_speed'], { first: 'Session' }));
       } };
   }
@@ -474,9 +520,20 @@ window.BioFindings = (function () {
     var main = p.id === 'p07' ? p07(p) : p.id === 'p02' ? p02(p) : B.isBowler(p) ? genBowler(p) : genBatter(p);
     var area = B.isBowler(p) ? 'bowling' : 'batting';
     main.forEach(function (s) { s.area = s.area || area; });
+    main = main.filter(function (s) { return s.id !== 'workload'; });                 // 7-day vs 4-week needs history trialists don't have
+    if (B.isBowler(p)) main.unshift(deliveries(p));
     var all = main.concat([running(p), fielding(p)]);
     all.forEach(function (s) { if (s.clip && !s.clip.area) s.clip.area = s.area; });
     return (CACHE[p.id] = all);
+  }
+
+  /* ---- the answer, with the section's own clip beside it (select it to watch larger) ---- */
+  function leadOf(s, ctx) {
+    var c = s.clip; if (!c || !ctx.pl) return '<p class="rpt-answer">' + s.a + '</p>';
+    var e = (B.eventsOf(ctx.pl, c.area) || [])[c.i], what = s.clipTitle || (e ? e.label : 'The clip');
+    return '<div class="rpt-lead"><p class="rpt-answer">' + s.a + '</p>' +
+      window.BioClip.thumb({ id: ctx.pl.id, area: c.area, vs: 'pace', i: c.i, key: c.key, button: true, title: what,
+        meta: ctx.inVideo ? 'Plays in the video above' : 'Select to watch it larger', label: 'Watch ' + what }) + '</div>';
   }
 
   /* ---- render one section ------------------------------------------------------- */
@@ -486,7 +543,7 @@ window.BioFindings = (function () {
     return '<article class="rpt" data-section="' + s.id + '">' +
       '<header class="rpt-head"><div class="rpt-q"><span class="eyebrow">' + (s.no ? s.no + ' · ' : '') + s.tab + '</span><h3 class="rpt-title">' + s.q + '</h3></div>' +
         '<div class="rpt-tags">' + U.tag(s.level, { quiet: true }) + '</div></header>' +
-      '<p class="rpt-answer">' + s.a + '</p>' +
+      leadOf(s, ctx || {}) +
       s.body(ctx || {}) +
       (s.clips ? '<div class="rpt-block"><div class="rpt-bhead"><span class="eyebrow">Clips</span><span class="soft">open at the moment in the synced video</span></div><div class="grid rpt-clips">' +
         s.clips.map(function (c) { return '<div class="span-3">' + window.BioClip.thumb({ id: ctx.pl.id, area: s.area, vs: 'pace', i: c.i, key: c.key, button: true, title: c.title, meta: c.meta, active: ctx.i === c.i, label: 'Play ' + c.title }) + '</div>'; }).join('') +

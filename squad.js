@@ -3,6 +3,7 @@
    thing to act on (the staff list) or when a pattern turns out to be his, not the group's. */
 (function () {
   var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, A = window.BioAttention;
+  U.setNav();
   var last = B.camp.length - 1;
   var pct = function (a, b) { return b ? Math.round(100 * a / b) : 0; };
   var mean = function (xs) { xs = xs.filter(function (x) { return x !== null && x !== undefined && !isNaN(x); }); return xs.length ? xs.reduce(function (s, x) { return s + x; }, 0) / xs.length : null; };
@@ -24,7 +25,7 @@
   document.getElementById('title').textContent = S.title;
   document.getElementById('pageSub').textContent = F.join(S.phase, F.date(S.date), S.time, 'the squad as a group · each player is on Players');
   document.getElementById('kpis').innerHTML = [
-    { n: here + ' of ' + B.players.length, label: 'Players at N04' },
+    { n: here + ' of ' + B.players.length, label: 'Players on ' + B.session.id },
     { n: F.num(balls(bowlers).length), label: 'Balls bowled' }, { n: F.num(balls(batters).length), label: 'Balls faced' }
   ].map(function (k) { return '<div class="kpi"><div class="kpi-num">' + k.n + '</div><div class="kpi-label">' + k.label + '</div></div>'; }).join('');
   var N = all.length, seg = [{ k: 'normal', n: count('normal'), label: 'as usual' }, { k: 'watch', n: count('watch'), label: 'to watch' }, { k: 'outside', n: count('outside'), label: 'outside their own range' }];
@@ -47,23 +48,23 @@
     var items = need.filter(function (x) { return groupOf(x) === g.v; });
     return '<div class="sq-group"><div class="sq-ghead"><i class="ph ' + g.icon + '"></i><span class="eyebrow">' + g.label + '</span><span class="soft">' + (items.length || 'Nothing') + '</span></div>' +
       (items.length ? items.map(function (x) {
-        return '<a class="list-row sq-item" href="' + A.href(x) + '"><span class="avatar">' + x.p.code + '</span><div class="grow"><div class="row-title">' + x.p.name + '</div>' +
+        return '<a class="list-row sq-item" href="' + A.href(x) + '"><span class="avatar">' + x.p.short + '</span><div class="grow"><div class="row-title">' + x.p.name + '</div>' +
           '<div class="row-sub">' + A.what(x, true) + '</div><div class="sq-do"><i class="ph ph-arrow-right"></i>' + (A.NEXT[x.lead.key] || 'Open his page to review the clips') + '</div></div>' +
           A.mark(x.status) + '<i class="ph ph-caret-right chev"></i></a>';
-      }).join('') : '<p class="row-sub sq-none">Nothing to review from N04</p>') + '</div>';
+      }).join('') : '<p class="row-sub sq-none">Nothing to review from ' + B.session.id + '</p>') + '</div>';
   }).join('');
 
-  /* ---- Next session: what to set up to confirm (same as Sessions) ----------------------------- */
-  var p09 = B.byId('p09');
+  /* ---- Next day of the trial camp (Camp 1 has no session plan; day 1's own follow-ups stay) ---------- */
+  var NEXT_DAY = { 1: ['Day 2', B.days[1].date, 'A new group of trialists'], 2: ['Day 3', B.days[2].date, 'The same players as today'], 3: null }[B.day];
   document.getElementById('next').innerHTML =
-    '<span class="eyebrow">Next session</span>' +
-    '<div><h3 class="card-title">N05 · Nets</h3><div class="row-sub">' + F.join(F.date('2027-03-12'), '07:00–09:00', S.venue) + '</div></div>' +
-    '<div class="divider"></div><span class="eyebrow">Set up to confirm</span>' +
+    '<span class="eyebrow">Next</span>' +
+    (NEXT_DAY ? '<div><h3 class="card-title">' + NEXT_DAY[0] + ' · Nets</h3><div class="row-sub">' + F.join(F.date(NEXT_DAY[1]), S.time, S.venue) + '</div><div class="row-sub">' + NEXT_DAY[2] + '</div></div>'
+              : '<div><h3 class="card-title">Camp 1 ends today</h3><div class="row-sub">Day 3 is the last day of the trial camp</div></div>') +
+    (B.day === 1 ? '<div class="divider"></div><span class="eyebrow">Worth a second look</span>' +
     '<div class="watch-list">' +
-      '<a class="watch-row stacked" href="' + U.playerUrl('p02') + '&s=issue"><span class="row-title">Rohan Bhatia · P02</span><span class="row-sub">Two overs of right-arm pace from over the wicket, full on fourth stump.</span></a>' +
-      '<a class="watch-row stacked" href="' + U.playerUrl('p07') + '&s=action"><span class="row-title">Kabir Sethi · P07</span><span class="row-sub">Bowl him at the death again after 30 balls: is it the spell length?</span></a>' +
-      '<a class="watch-row stacked" href="' + U.playerUrl('p09') + '&s=workload"><span class="row-title">' + p09.name + ' · P09</span><span class="row-sub">Load at ' + B.bowlingLoad(p09).ratio.toFixed(2) + ': keep his planned balls down.</span></a>' +
-    '</div>';
+      '<a class="watch-row stacked" href="' + U.playerUrl('p02') + '&s=issue"><span class="row-title">Player 2 · D1-P02</span><span class="row-sub">Two overs of right-arm pace from over the wicket, full on fourth stump.</span></a>' +
+      '<a class="watch-row stacked" href="' + U.playerUrl('p07') + '&s=action"><span class="row-title">Player 7 · D1-P07</span><span class="row-sub">Bowl him at the death again after 30 balls: is it the spell length?</span></a>' +
+    '</div>' : '');
 
   /* ---- Across the squad: one player, or the group? ------------------------------------------- */
   // 1 · Late in the spell (pace bowlers): first 30 balls against the last 12
@@ -152,7 +153,7 @@
       { k: 'False shots against spin', v: falsePct(vsSpin), u: '%', sub: played(vsSpin).length + ' balls played' },
       { k: 'Left alone', v: pct(fv.filter(function (e) { return e.outcome === 'left'; }).length, fv.length), u: '%', sub: 'of balls faced' }
     ] }];
-  document.getElementById('unitNote').textContent = 'N04 · the speed bars are the unit’s average in each of the 12 camp sessions';
+  document.getElementById('unitNote').textContent = B.session.id + ' · the speed bars are the unit’s average in each of the 12 camp sessions';
   document.getElementById('units').innerHTML = units.map(function (u) {
     return '<div class="card span-4 stack"><div class="toolbar"><div><div class="row-title">' + u.label + '</div><div class="row-sub">' + u.n + '</div></div></div>' +
       '<div class="sq-metrics">' + u.m.map(function (m) {

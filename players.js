@@ -3,6 +3,7 @@
    Selecting a player opens his profile (the whole camp), not the session. */
 (function () {
   var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, Fd = window.BioFindings, LEVEL = U.LEVEL;
+  U.setNav();
   var val = U.val;
 
   var GROUPS = [{ v: 'bat', label: 'Batters', roles: ['batter', 'keeper'] }, { v: 'pace', label: 'Pace bowlers', roles: ['pace'] }, { v: 'spin', label: 'Spin bowlers', roles: ['spin'] }];
@@ -25,7 +26,7 @@
 
   /* ---- Header + summary ------------------------------------------------------------ */
   document.getElementById('ctx').textContent = F.join(S.phase, S.title, F.date(S.date));
-  document.getElementById('pageSub').textContent = players.length + ' players · the reports’ codes P01–P12 · select a player for his profile across the camp';
+  document.getElementById('pageSub').textContent = players.length + ' players on ' + B.session.id + ' of the trial camp · IDs are by first day (D1-P01, D2-P01) · select a player to open his day';
   document.getElementById('sumUnit').textContent = B.camp.length + ' sessions · ' + F.dateRange(B.camp[0].date, B.camp[B.camp.length - 1].date);
   document.getElementById('sumNote').textContent = 'A camp range needs ' + B.NORMAL_MIN + ' sessions';
   var count = function (f) { return players.filter(f).length; };
@@ -56,7 +57,7 @@
   function row(p) {
     var st = window.BioAttention.mark(p.status);
     return '<tr class="clickable" data-player="' + p.id + '" tabindex="0">' +
-      '<td data-sort="' + p.name + '"><div class="cell-player"><span class="pc-ava">' + p.code + '</span><div><span class="pc-name">' + p.name + '</span><span class="pc-sub">' + p.style + '</span></div></div></td>' +
+      '<td data-sort="' + p.name + '"><div class="cell-player"><span class="pc-ava">' + p.short + '</span><div><span class="pc-name">' + p.name + ' · ' + p.code + '</span><span class="pc-sub">' + p.style + '</span></div></div></td>' +
       '<td data-sort="' + RANKS[p.status] + '">' + st + (p.status !== 'normal' && p.look.lead ? '<div class="pc-sub pl-why">' + window.BioAttention.what(p.look, true) + (p.look.more ? ' · +' + p.look.more + ' more' : '') + '</div>' : '') + '</td>' +
       '<td data-sort="' + p.base.sessions + '"><span class="att" data-tip="' + p.att.map(function (a, k) { return B.camp[k].label + (a ? '' : ' missed'); }).join(' · ') + '">' +
         p.att.map(function (a) { return '<i class="' + (a ? 'on' : '') + '"></i>'; }).join('') + '</span><div class="pc-sub nowrap">' + p.base.sessions + ' of ' + p.att.length + (p.base.ready ? '' : ' · range forming') + '</div></td>' +
@@ -94,7 +95,7 @@
   document.getElementById('clearBtn').addEventListener('click', clearFilters);
   function openRow(e) {
     if (e.target.closest('[data-clear]')) { clearFilters(); return; }
-    var r = e.target.closest('[data-player]'); if (r) location.href = U.playerUrl(r.dataset.player) + '&view=profile&from=players';
+    var r = e.target.closest('[data-player]'); if (r) location.href = U.playerUrl(r.dataset.player) + '&from=players';
   }
   roster.addEventListener('click', openRow);
   roster.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(e); });

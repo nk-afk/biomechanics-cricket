@@ -56,15 +56,20 @@ window.BioUI = (function () {
   // where the coach came in from: Squad (default) or Players — kept on every link deeper in
   var FROM = new URLSearchParams(location.search).get('from') === 'players' ? 'players' : 'squad';
   var FROM_Q = FROM === 'players' ? '&from=players' : '';
+  /* the trial day travels on every link (?day=1|2|3); a player opens on a day he played */
+  var DAY_Q = B.day === 1 ? '' : '&day=' + B.day;
+  function dayFor(id) { var p = B.byId(id), ds = p ? B.daysOf(p) : [1]; return ds.indexOf(B.day) > -1 ? B.day : ds[0]; }
   function setNav() {
+    if (B.day !== 1) [].forEach.call(document.querySelectorAll('a[href="index.html"],a[href="players.html"],a[href="sessions.html"]'), function (a) { a.href = a.getAttribute('href') + '?day=' + B.day; });
     if (FROM !== 'players') return;
     var sq = document.getElementById('navSquad'), pl = document.getElementById('navPlayers');
     if (sq) { sq.classList.remove('active'); sq.removeAttribute('aria-current'); }
     if (pl) pl.classList.add('active');
   }
-  function playerUrl(id) { return 'player.html?id=' + id + FROM_Q; }
+  function playerUrl(id) { var d = dayFor(id); return 'player.html?id=' + id + (d === 1 ? '' : '&day=' + d) + FROM_Q; }
   function replayUrl(id, area, vs, i, key) {
-    return 'player.html?id=' + id + '&area=' + area + (area === 'batting' ? '&vs=' + vs : '') + '&i=' + i + (key ? '&m=' + key : '') + FROM_Q;
+    var d = dayFor(id);
+    return 'player.html?id=' + id + (d === 1 ? '' : '&day=' + d) + '&area=' + area + (area === 'batting' ? '&vs=' + vs : '') + '&i=' + i + (key ? '&m=' + key : '') + FROM_Q;
   }
 
   /* Range bar (NEW COMPONENT in app.css): band = normal range, dot = value */

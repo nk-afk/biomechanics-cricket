@@ -2,14 +2,14 @@
    Cricket biomechanics · DATA (v2, built from the two reports + the RR doc)
    ----------------------------------------------------------------------------
    Sources
-     · Bowler Report P07 (cricket/bowler.html)        → P07's numbers, ranges, balls
-     · Batter Report P02 (cricket/batter-report-p02.html) → P02's numbers, ranges, balls
+     · Bowler Report D1-P07 (cricket/bowler.html)        → D1-P07's numbers, ranges, balls
+     · Batter Report D1-P02 (cricket/batter-report-p02.html) → D1-P02's numbers, ranges, balls
      · Meridian × RR overview doc                     → scope: load, biomechanics,
        player profile, throwing, running, camp → preseason → season, "being checked
        against Catapult" (= In testing)
    Everything else (the other 10 players, fielding, running, load) is generated
    around the same definitions. All values are illustrative; players are made up
-   and carry the reports' codes (P01–P12).
+   and carry the reports' codes (D1-P01–D1-P12).
 
    Conventions from the reports
      · Camp range = lowest to highest of the player's session averages over the camp
@@ -21,8 +21,14 @@ window.BIO = (function () {
 
   /* ---- Seeded numbers ------------------------------------------------------ */
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  /* ---- The trial camp (Camp 1, late Nov): three days, 11:00–16:00. Day 1 was one group of trialists;
+     days 2 and 3 another group, the same players both days (Pragya, 9 Dec). One day is shown at a time
+     (?day=1|2|3); day 3 reseeds the numbers so it differs from day 2. ---------------------------------- */
+  var DAYS = [{ n: 1, date: '2026-11-24', group: 'A' }, { n: 2, date: '2026-11-25', group: 'B' }, { n: 3, date: '2026-11-26', group: 'B' }];
+  var DAY = (function () { var d = +(new URLSearchParams(location.search).get('day')); return d >= 1 && d <= 3 ? d : 1; })();
+  var GROUP = DAYS[DAY - 1].group;
   function rng(seed) {
-    var a = hash(seed);
+    var a = hash(DAY === 3 ? seed + '|day3' : seed);
     return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
   function gauss(r) { return (r() + r() + r() + r() - 2) * 1.7; }
@@ -33,19 +39,22 @@ window.BIO = (function () {
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function clock(sec) { var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = Math.floor(sec % 60); return h + ':' + pad(m) + ':' + pad(s); }
 
-  /* ---- The session (both reports: Nets session N04, pre-season camp) -------- */
+  /* ---- The session: one trial-camp day -------------------------------------- */
   var session = {
-    id: 'N04', name: 'N04', title: 'Nets session N04', type: 'Nets', phase: 'Preseason camp',
-    date: '2027-03-10', time: '07:00–09:00', venue: 'Club training ground, outdoor nets',
+    id: 'Day ' + DAY, name: 'Day ' + DAY, title: 'Day ' + DAY, type: 'Nets', phase: 'Trial camp',
+    date: DAYS[DAY - 1].date, time: '11:00–16:00', venue: 'Club training ground, outdoor nets',
     weather: '31°C, 64% humidity, partly cloudy, light cross-breeze left to right',
-    nets: [
+    nets: GROUP === 'A' ? [
       { id: 'Net 1', pitch: 'Turf. Hard, light grass, even bounce', block: 'Block 1 · New ball', bowlers: ['p07', 'p09'] },
       { id: 'Net 2', pitch: 'Turf. Hard, light grass, even bounce', block: 'Block 2 · Middle overs', bowlers: ['p08', 'p10'] },
       { id: 'Net 3', pitch: 'Turf. Dry, some turn from the first hour', block: 'Block 3 · Death', bowlers: ['p11', 'p12'] }
+    ] : [
+      { id: 'Net 1', pitch: 'Turf. Hard, light grass, even bounce', block: 'Block 1 · New ball', bowlers: ['p16', 'p17'] },
+      { id: 'Net 2', pitch: 'Turf. Dry, some turn from the first hour', block: 'Block 2 · Spin', bowlers: ['p18'] }
     ],
     cameras: ['Side-on 120 fps', 'Behind bowler', 'Front-on 120 fps'],
     coverage: 'Three synced cameras per net · data live in session',
-    fieldingDrill: 'Fielding drill · 08:40–09:00',
+    fieldingDrill: 'Fielding drill · 15:30–16:00',
     baselineSessions: 12,
     rangeNote: 'Camp range: lowest to highest of his session averages over the camp. Comparisons use turf-net sessions only.'
   };
@@ -53,7 +62,7 @@ window.BIO = (function () {
   /* 12 camp sessions; N04 is day 0 (the reports count days back as D-n) */
   var CAMP_DAYS = [-27, -25, -23, -20, -16, -13, -11, -9, -6, -4, -2, 0];
   var camp = CAMP_DAYS.map(function (d, k) {
-    return { k: k, day: d, label: d === 0 ? 'N04' : 'D' + d, date: addDays(session.date, d),
+    return { k: k, day: d, label: d === 0 ? session.id : 'D' + d, date: addDays(session.date, d),
              type: [-20, -13, -6].indexOf(d) > -1 ? 'Match simulation' : 'Nets' };
   });
   session.sessions = camp.map(function (c) { return c.date; });
@@ -70,21 +79,34 @@ window.BIO = (function () {
   function P(id, code, name, role, hand, style, extra) {
     return Object.assign({ id: id, code: code, name: name, role: role, hand: hand, style: style, present: true }, extra || {});
   }
-  var players = [
-    P('p01', 'P01', 'Siddharth Joshi', 'batter', 'R', 'Right-hand bat · opener'),
-    P('p02', 'P02', 'Rohan Bhatia',    'batter', 'L', 'Left-hand bat · opener'),
-    P('p03', 'P03', 'Tanmay Kulkarni', 'batter', 'R', 'Right-hand bat'),
-    P('p04', 'P04', 'Nikhil Sood',     'batter', 'R', 'Right-hand bat'),
-    P('p05', 'P05', 'Yash Pandit',     'batter', 'L', 'Left-hand bat'),
-    P('p06', 'P06', 'Aditya Nair',     'keeper', 'R', 'Right-hand bat · wicketkeeper'),
-    P('p07', 'P07', 'Kabir Sethi',     'pace',   'R', 'Right-arm fast'),
-    P('p08', 'P08', 'Aakash Bisht',    'pace',   'L', 'Left-arm fast-medium'),
-    P('p09', 'P09', 'Dev Malhotra',    'pace',   'R', 'Right-arm fast'),
-    P('p10', 'P10', 'Harsh Rawat',     'pace',   'R', 'Right-arm fast-medium'),
-    P('p11', 'P11', 'Pranav Iyer',     'spin',   'R', 'Right-arm off-spin'),
-    P('p12', 'P12', 'Manav Chauhan',   'spin',   'L', 'Left-arm wrist-spin')
+  var allPlayers = [
+    P('p01', 'P01', 'Player 1',         'batter', 'R', 'Right-hand bat · opener'),
+    P('p02', 'P02', 'Player 2',         'batter', 'L', 'Left-hand bat · opener'),
+    P('p03', 'P03', 'Player 3',         'batter', 'R', 'Right-hand bat'),
+    P('p04', 'P04', 'Player 4',         'batter', 'R', 'Right-hand bat'),
+    P('p05', 'P05', 'Player 5',         'batter', 'L', 'Left-hand bat'),
+    P('p06', 'P06', 'Player 6',         'keeper', 'R', 'Right-hand bat · wicketkeeper'),
+    P('p07', 'P07', 'Player 7',         'pace',   'R', 'Right-arm fast'),
+    P('p08', 'P08', 'Player 8',         'pace',   'L', 'Left-arm fast-medium'),
+    P('p09', 'P09', 'Player 9',         'pace',   'R', 'Right-arm fast'),
+    P('p10', 'P10', 'Player 10',        'pace',   'R', 'Right-arm fast-medium'),
+    P('p11', 'P11', 'Player 11',        'spin',   'R', 'Right-arm off-spin'),
+    P('p12', 'P12', 'Player 12',        'spin',   'L', 'Left-arm wrist-spin'),
+    // days 2 and 3: a second group of trialists
+    P('p13', 'D2-P01', 'Player 1', 'batter', 'R', 'Right-hand bat · opener', { group: 'B' }),
+    P('p14', 'D2-P02', 'Player 2', 'batter', 'L', 'Left-hand bat', { group: 'B' }),
+    P('p15', 'D2-P03', 'Player 3', 'batter', 'R', 'Right-hand bat', { group: 'B' }),
+    P('p16', 'D2-P04', 'Player 4', 'pace',   'R', 'Right-arm fast', { group: 'B' }),
+    P('p17', 'D2-P05', 'Player 5', 'pace',   'L', 'Left-arm fast-medium', { group: 'B' }),
+    P('p18', 'D2-P06', 'Player 6', 'spin',   'R', 'Right-arm leg-spin', { group: 'B' })
   ];
-  function byId(id) { return players.filter(function (x) { return x.id === id; })[0]; }
+  allPlayers.forEach(function (p) { if (!p.group) { p.group = 'A'; p.code = 'D1-' + p.code; } });
+  allPlayers.forEach(function (p) { p.short = p.code.split('-')[1]; });           // P01 inside the round badge; the day is on the page
+  var players = allPlayers.filter(function (p) { return p.group === GROUP; });   // the day's players
+  function daysOf(p) { return DAYS.filter(function (d) { return d.group === p.group; }).map(function (d) { return d.n; }); }
+  /* day 2–3 trialists borrow day-1 clips of the same kind until their own footage is cut */
+  var FOOT_ALIAS = { p13: 'p01', p14: 'p02', p15: 'p03', p16: 'p09', p17: 'p08', p18: 'p11' };
+  function byId(id) { return allPlayers.filter(function (x) { return x.id === id; })[0]; }
   function isBowler(p) { return p.role === 'pace' || p.role === 'spin'; }
   function areasOf(p) { return (isBowler(p) ? ['bowling'] : ['batting']).concat(['fielding', 'running']); }
   function initials(name) { return name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); }
@@ -115,7 +137,9 @@ window.BIO = (function () {
     p09: bio(28, 191, 88, 'New ball', null, [{ what: 'Left side strain', when: 'Oct 2026', status: 'Recovered' }]),
     p10: bio(24, 183, 81, 'Middle overs'),
     p11: bio(29, 179, 75, 'Spin, middle overs'),
-    p12: bio(27, 176, 72, 'Spin, death', '2027-02-18', [], true)
+    p12: bio(27, 176, 72, 'Spin, death', '2027-02-18', [], true),
+    p13: bio(23, 179, 73, 'Opener'), p14: bio(21, 174, 70, 'Middle order'), p15: bio(25, 182, 78, 'Middle order'),
+    p16: bio(24, 189, 85, 'New ball'), p17: bio(22, 186, 81, 'New ball'), p18: bio(26, 177, 72, 'Spin, middle overs')
   };
   function bioOf(id) { return BIOS[id]; }
   /* balls faced per camp session for batters (oldest → N04); N04 is the real count */
@@ -204,7 +228,7 @@ window.BIO = (function () {
                 quick: 'Quicker than 140 km/h', offspin: 'Off-spin', wrist: 'Wrist-spin' };
 
   /* ============================================================================
-     ANCHOR 1 · P07 from the Bowler Report (2.1–2.8)
+     ANCHOR 1 · D1-P07 from the Bowler Report (2.1–2.8)
      ============================================================================ */
   var P07_OVERS = [
     { batter: ['p01'], types: 'S S S S S S', pace: 135.7, twist: 22.9, knee: 156, runup: 6.04, sep: 38, fs: 1, plan: 'Block 1' },
@@ -256,7 +280,7 @@ window.BIO = (function () {
   }
 
   /* ============================================================================
-     ANCHOR 2 · P02 from the Batter Report (3.1–3.7)
+     ANCHOR 2 · D1-P02 from the Batter Report (3.1–3.7)
      ============================================================================ */
   // 3.5 technique by ball type: head still (cm/s), drift (cm), foot across (cm), weight (%), head off line (cm)
   var P02_TYPE = {
@@ -269,19 +293,19 @@ window.BIO = (function () {
   };
   // 48 balls in bowling order: [bowler, faced type, length, outcome, false kind, shot, clip/note]
   var P02_BALLS = [
-    // Block 1 · Net 1 · P09 (12) and P07 (6, over 3 of P07's spell)
+    // Block 1 · Net 1 · D1-P09 (12) and D1-P07 (6, over 3 of D1-P07's spell)
     ['p09','angled','f','false','beaten','Cover drive', 'Clip 1'], ['p09','angled','g','control',null,'Forward defence'], ['p09','pace_other','s','control',null,'Pull'],
     ['p09','quick','g','control',null,'Back-foot defence'], ['p09','angled','f','false','beaten','Forward defence', 'Clip 2'], ['p09','pace_other','sg','left',null,'Leave'],
     ['p07','angled','g','control',null,'Back-foot defence'], ['p07','angled','g','false','edged','Back-foot defence', 'Clip 3 · possible dismissal'], ['p07','pace_other','sg','left',null,'Leave'],
     ['p07','angled','f','control',null,'On drive'], ['p07','angled','g','control',null,'Forward defence'], ['p07','pace_other','s','left',null,'Sway / duck'],
     ['p09','quick','g','false','edged','Flick', 'Clip 4 · possible dismissal'], ['p09','angled','f','control',null,'Straight drive'], ['p09','quick','g','control',null,'Back-foot punch'],
     ['p09','quick','sg','control',null,'Back-foot defence'], ['p09','angled','g','control',null,'Forward defence'], ['p09','pace_other','s','left',null,'Leave'],
-    // Block 2 · Net 2 · P08 (6) and P10 (6)
+    // Block 2 · Net 2 · D1-P08 (6) and D1-P10 (6)
     ['p08','la_pace','g','control',null,'Cover drive'], ['p08','la_pace','f','control',null,'Lofted drive'], ['p08','la_pace','sg','left',null,'Leave'],
     ['p08','la_pace','g','control',null,'Back-foot defence'], ['p08','la_pace','f','control',null,'Straight drive'], ['p08','la_pace','g','control',null,'Back-foot defence'],
     ['p10','angled','g','control',null,'Forward defence'], ['p10','angled','f','control',null,'Cover drive'], ['p10','pace_other','sg','control',null,'Back-foot punch'],
     ['p10','angled','g','control',null,'Lofted drive'], ['p10','angled','g','control',null,'Back-foot defence'], ['p10','pace_other','s','control',null,'Dab to third'],
-    // Block 3 · Net 3 · P11 (12) and P12 (6)
+    // Block 3 · Net 3 · D1-P11 (12) and D1-P12 (6)
     ['p11','offspin','f','control',null,'Lofted drive'], ['p11','offspin','g','false','beaten','Forward defence'], ['p11','offspin','g','control',null,'Lofted drive'],
     ['p11','offspin','f','control',null,'Lofted drive'], ['p11','offspin','g','false','edged','Sweep'], ['p11','offspin','g','control',null,'Back-foot defence'],
     ['p11','offspin','f','control',null,'Lofted drive'], ['p11','offspin','g','control',null,'Sweep'], ['p11','offspin','g','false','beaten','Cover drive'],
@@ -344,7 +368,7 @@ window.BIO = (function () {
     return own !== undefined ? own : round(baseOf(d, p) + gauss(r) * d.sd * 1.2, d.dp + 1);
   }
   function genBowler(p) {
-    var r = rng(p.id + '-n04'), ev = [], overs = p.role === 'spin' ? 6 : 7, opps = ['p01', 'p02', 'p03', 'p04', 'p05', 'p06'];
+    var r = rng(p.id + '-n04'), ev = [], overs = p.role === 'spin' ? 6 : 7, opps = allPlayers.filter(function (x) { return x.group === p.group && !isBowler(x); }).map(function (x) { return x.id; });
     for (var ov = 0; ov < overs; ov++) for (var b = 0; b < 6; b++) {
       var i = ov * 6 + b, x = r();
       var ty = p.role === 'spin' ? (x < 0.15 ? 'V' : 'S') : (x < 0.12 ? 'SL' : x < 0.2 ? 'B' : x < 0.27 ? 'Y' : 'S');
@@ -364,7 +388,8 @@ window.BIO = (function () {
   }
   function genBatter(p) {
     var r = rng(p.id + '-n04'), ev = [];
-    var plan = [['p09', 12], ['p07', 6], ['p08', 6], ['p10', 6], ['p11', 12], ['p12', 6]];
+    var plan = p.group === 'B' ? [['p16', 18], ['p17', 18], ['p18', 12]] : [['p09', 12], ['p07', 6], ['p08', 6], ['p10', 6], ['p11', 12], ['p12', 6]];
+    function netOf(id) { var k = 0; session.nets.forEach(function (n, j) { if (n.bowlers.indexOf(id) > -1) k = j; }); return k; }
     var i = 0;
     plan.forEach(function (pl) {
       for (var k = 0; k < pl[1]; k++, i++) {
@@ -377,8 +402,8 @@ window.BIO = (function () {
         var shot = played ? shots[Math.floor(r() * shots.length)] : 'Leave', attack = ATTACK.indexOf(shot) > -1 && outcome === 'control';
         ev.push({ i: i, label: 'Ball ' + (i + 1), opp: pl[0], faced: faced, typeLabel: FACED[faced], length: ['g', 'f', 'sg', 's'][Math.floor(r() * 4)],
           line: round(10 + gauss(r) * 10, 0), outcome: outcome, falseKind: r() < 0.5 ? 'beaten' : 'edged', shot: shot,
-          net: ['p08', 'p10'].indexOf(pl[0]) > -1 ? 'Net 2' : ['p11', 'p12'].indexOf(pl[0]) > -1 ? 'Net 3' : 'Net 1',
-          time: clock((['p08', 'p10'].indexOf(pl[0]) > -1 ? 62 : ['p11', 'p12'].indexOf(pl[0]) > -1 ? 85 : 30) * 60 + (i % 18) * 50),
+          net: session.nets[netOf(pl[0])].id,
+          time: clock([30, 62, 85][netOf(pl[0])] * 60 + (i % 18) * 50),
           speed: bowler.role === 'spin' ? round(85 + gauss(r) * 2, 1) : round(usualOf(bowler, DEF.pace) + gauss(r), 1),
           exitDir: attack ? DIRECTION[shot] : null, exitSpeed: attack ? round(95 + gauss(r) * 10, 0) : null, middled: attack && r() < 0.55, vals: v });
       }
@@ -504,7 +529,7 @@ window.BIO = (function () {
     return att.map(function (here, k) {
       if (!here) return null;
       if (k === att.length - 1) return flagsFor(id).length;
-      // earlier sessions: the report history (P07 held his action in earlier death blocks; P02 has shown the 140+ timing all camp)
+      // earlier sessions: the report history (D1-P07 held his action in earlier death blocks; D1-P02 has shown the 140+ timing all camp)
       return flagsFor(id).filter(function (f) { return f.key === 'first_move'; }).length;
     });
   }
@@ -516,7 +541,7 @@ window.BIO = (function () {
     var r = rng(p.id + '-load'), days = [];
     for (var d = -27; d <= 0; d++) {
       var v = p.id === 'p07' ? (P07_DAYS[d] || 0) : (P07_DAYS[d] ? Math.max(0, Math.round(P07_DAYS[d] * (p.role === 'spin' ? 0.95 : 0.9) + gauss(r) * 4)) : 0);
-      if (p.id === 'p09' && d > -7 && v) v += 9;            // P09's week is up sharply
+      if (p.id === 'p09' && d > -7 && v) v += 9;            // D1-P09's week is up sharply
       days.push({ day: d, balls: v });
     }
     var wk = [0, 1, 2, 3].map(function (w) { return days.slice(w * 7, w * 7 + 7).reduce(function (s, x) { return s + x.balls; }, 0); });
@@ -528,17 +553,63 @@ window.BIO = (function () {
   }
   function runningLoad(p) {
     var r = rng(p.id + '-run'), bowl = isBowler(p);
-    return { distance: Math.round((bowl ? 3400 : 2300) + gauss(r) * 250), hsr: Math.round((bowl ? 420 : 160) + gauss(r) * 50),
+    var o = { distance: Math.round((bowl ? 3400 : 2300) + gauss(r) * 250), hsr: Math.round((bowl ? 420 : 160) + gauss(r) * 50),
              sprints: Math.round((bowl ? 14 : 8) + gauss(r) * 2), accels: Math.round((bowl ? 38 : 30) + gauss(r) * 4),
              decels: Math.round((bowl ? 41 : 32) + gauss(r) * 4), topSpeed: round(usualOf(p, DEF.top_speed) + gauss(r) * 0.4, 1), throws: 12 };
+    /* accelerations and decelerations split by intensity (Catapult bands, m/s²) */
+    function split(n, w) { var hi = Math.round(n * w[2]), md = Math.round(n * w[1]); return [n - md - hi, md, hi]; }
+    o.accBands = split(o.accels, [0, 0.32 + r() * 0.06, 0.12 + r() * 0.05]);
+    o.decBands = split(o.decels, [0, 0.34 + r() * 0.06, 0.15 + r() * 0.05]);
+    o.maxAccel = round((bowl ? 4.1 : 3.7) + gauss(r) * 0.25, 1);
+    o.maxDecel = round((bowl ? 4.9 : 4.3) + gauss(r) * 0.3, 1);
+    /* the rest of the RR sheet's Camp 1 running rows (sample) */
+    var sprintD = Math.round(o.hsr * (0.26 + r() * 0.08)), hsrD = o.hsr - sprintD, runD = Math.round(o.distance * (bowl ? 0.24 : 0.16) + gauss(r) * 60);
+    var jogD = Math.round(o.distance * (bowl ? 0.3 : 0.27) + gauss(r) * 60);
+    o.bands = [o.distance - runD - jogD - o.hsr, jogD, runD, hsrD, sprintD];          // walk · jog · run · high-speed · sprint, m
+    o.cod = Math.round((bowl ? 24 : 33) + gauss(r) * 4);
+    o.jumps = bowl ? eventsOf(p, 'bowling').length + Math.round(3 + r() * 4) : Math.round(7 + r() * 5);
+    o.workRest = round(bowl ? 0.42 + r() * 0.1 : 0.31 + r() * 0.08, 2);           // time working : time resting
+    o.energy = Math.round(o.distance * (bowl ? 0.27 : 0.24) + gauss(r) * 40);       // kcal
+    o.hml = Math.round(o.hsr * 1.9 + o.accels * 9 + gauss(r) * 40);                // high metabolic load distance, m
+    o.loadIdx = Math.round(o.distance / 10 + o.accels * 1.6 + o.decels * 1.9 + (bowl ? eventsOf(p, 'bowling').length * 2.2 : 0));
+    return o;
+  }
+  /* Per delivery, Catapult-style (sample): run-up distance and top speed, ball speed, load per ball,
+     trunk rotation speed and peak acceleration at front-foot landing. Built on the ball's own run-up and pace. */
+  var DELIV = {};
+  function deliveries(p) {
+    if (!isBowler(p)) return [];
+    if (DELIV[p.id]) return DELIV[p.id];
+    var r = rng(p.id + '-deliv'), spin = p.role === 'spin';
+    var list = eventsOf(p, 'bowling').map(function (e, k) {
+      var ru = e.vals.runup || (spin ? 4.3 : 5.9), slow = e.type === 'SL';
+      var maxRunup = round(ru * 3.6 + (spin ? 0.6 : 1.8) + gauss(r) * 0.5, 1);
+      var ball = e.vals.pace || round((spin ? 84 : 118) + gauss(r) * 3, 1);
+      return { i: k, label: e.label, type: e.type, typeLabel: e.typeLabel,
+               runupDist: round((spin ? 9 : 21) + gauss(r) * (spin ? 0.8 : 1.4), 1), maxRunup: maxRunup, ballSpeed: ball,
+               load: round((spin ? 3.1 : 5.6) + (maxRunup - (spin ? 16 : 23)) * 0.35 + gauss(r) * 0.35, 1),
+               trunkRot: Math.round((spin ? 520 : 760) + (slow ? -60 : 0) + gauss(r) * 35),
+               peakAccel: round((spin ? 4.2 : 7.4) + gauss(r) * 0.6, 1),
+               // Catapult's run-up metrics: speed at release, average over the run-up, rhythm = top − average
+               atRelease: round(maxRunup * (spin ? 0.78 : 0.86) + gauss(r) * 0.4, 1),
+               avgRunup: round(maxRunup * (spin ? 0.74 : 0.79) + gauss(r) * 0.5, 1),
+               // inside the delivery: slowest point (front-foot landing), run-up acceleration, braking
+               lowSpeed: round((spin ? 7.5 : 10.5) + gauss(r) * 0.8, 1),
+               runAccel: round((spin ? 2.6 : 3.6) + gauss(r) * 0.25, 1),
+               runDecel: round((spin ? 3.4 : 4.7) + gauss(r) * 0.35, 1) };
+    });
+    var top = Math.max.apply(null, list.map(function (d) { return d.load; }));
+    list.forEach(function (d) { d.rhythm = round(d.maxRunup - d.avgRunup, 1); d.loadPct = Math.round(100 * d.load / top); });
+    return (DELIV[p.id] = list);
   }
 
   return {
-    sample: true, session: session, camp: camp, areas: areas, roles: roles, players: players, measures: measures, DEF: DEF,
+    sample: true, session: session, camp: camp, areas: areas, roles: roles, players: players, allPlayers: allPlayers, measures: measures, DEF: DEF,
+    days: DAYS, day: DAY, group: GROUP, daysOf: daysOf, footAlias: FOOT_ALIAS,
     BALL: BALL, LENGTH: LENGTH, FACED: FACED, CAM: CAM, flags: flags, RANK: RANK, NORMAL_MIN: NORMAL_MIN, notes: notes,
     byId: byId, isBowler: isBowler, areasOf: areasOf, initials: initials, statusOf: statusOf, flagsFor: flagsFor,
     attendanceOf: attendanceOf, baselineOf: baselineOf, flagHistory: flagHistory, profile: profile, eventsOf: eventsOf,
-    bowlingLoad: bowlingLoad, runningLoad: runningLoad, mean: mean, round: round,
+    bowlingLoad: bowlingLoad, runningLoad: runningLoad, deliveries: deliveries, mean: mean, round: round,
     bioOf: bioOf, facedPerSession: facedPerSession, runPerSession: runPerSession
   };
 })();

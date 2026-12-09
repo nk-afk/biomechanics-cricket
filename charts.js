@@ -13,6 +13,8 @@
    BioCharts.scatter(o)     one measure against another, every ball
    BioCharts.rangeRows(o)   each measure: camp range, today, a second marker, team
    BioCharts.timeline(o)    first movement → set → ball arrives, in seconds
+   BioCharts.bars(o)        one bar per delivery, Catapult-style (+ optional same-unit line); a bar opens the ball's video
+   BioCharts.bands(o)       one total split into ordered bands (speed bands)
    ============================================================================ */
 window.BioCharts = (function () {
   var U = window.BioUI;
@@ -50,8 +52,8 @@ window.BioCharts = (function () {
     var max = Math.max.apply(null, o.days.map(function (d) { return d.balls; }).concat(1));
     return '<div class="loadchart rc-days">' + o.days.map(function (d) {
       return '<span class="lc-bar' + (d.day === 0 ? ' c-blue' : '') + '" style="height:' + Math.round(d.balls / max * 100) + 'px" data-tip="' +
-        (d.day === 0 ? 'N04 · today' : 'Day ' + d.day) + ' · ' + (d.balls ? d.balls + ' balls' : 'no bowling') + '"></span>';
-    }).join('') + '</div><div class="load-axis"><span>Day −27</span><span>Day −13</span><span>N04</span></div>';
+        (d.day === 0 ? 'Today' : 'Day ' + d.day) + ' · ' + (d.balls ? d.balls + ' balls' : 'no bowling') + '"></span>';
+    }).join('') + '</div><div class="load-axis"><span>Day −27</span><span>Day −13</span><span>Today</span></div>';
   }
 
   /* ---- pitch map: from the bowler's end, off side on the left ----------------------- */
@@ -156,5 +158,54 @@ window.BioCharts = (function () {
     }).join('') + '<div class="rc-tl-axis"><span class="rc-tl-label"></span><div class="rc-tl-ticks">' + ticks + '<span class="rc-tl-release" style="left:' + x(0) + '">bowler releases</span></div></div></div>';
   }
 
-  return { points: points, days: days, pitch: pitch, wagon: wagon, release: release, scatter: scatter, rangeRows: rangeRows, timeline: timeline };
+  /* ---- per-delivery bars (Catapult's bowling report format) ------------------------------
+     o: { balls:[{label,type,typeLabel,…}], bar:{key,label}, line?:{key,label}, unit, dp, height, mean, href(i) }
+     Single series = --series-blue; a line in the same unit = --series-amber. One axis only.
+     Slower balls are faded; only the highest bar carries its number. */
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(raw || 1))), q = raw / p; return (q <= 1 ? 1 : q <= 2 ? 2 : q <= 2.5 ? 2.5 : q <= 5 ? 5 : 10) * p; }
+  function bars(o) {
+    var balls = o.balls, n = balls.length, H = o.height || 170;
+    var bv = balls.map(function (b) { return b[o.bar.key]; }), lv = o.line ? balls.map(function (b) { return b[o.line.key]; }) : [];
+    var all = bv.concat(lv).filter(function (v) { return v !== null && isFinite(v); });
+    var hiRaw = Math.max.apply(null, all), lo = o.zero === false ? Math.min.apply(null, all) * 0.9 : 0;
+    var step = niceStep((hiRaw - lo) / 4), hi = Math.ceil(hiRaw / step) * step; lo = Math.floor(lo / step) * step;
+    var y = function (v) { return (v - lo) / ((hi - lo) || 1) * 100; };
+    var top = bv.indexOf(Math.max.apply(null, bv.filter(isFinite)));
+    var m = o.mean ? window.BIO.mean(bv) : null;
+    var s = '<div class="bc" style="--bc-h:' + H + 'px"><div class="bc-y">';
+    for (var t = lo; t <= hi + 1e-9; t += step) s += '<span style="bottom:' + y(t) + '%">' + f(t, '', step < 1 ? 1 : 0) + '</span>';
+    s += '</div><div class="bc-plot">';
+    for (var g = lo; g <= hi + 1e-9; g += step) s += '<i class="bc-grid" style="bottom:' + y(g) + '%"></i>';
+    for (var ov = 6; ov < n; ov += 6) s += '<i class="bc-over" style="left:' + (ov / n * 100) + '%"></i>';
+    if (m !== null) s += '<i class="bc-mean" style="bottom:' + y(m) + '%"><b>Mean ' + f(m, o.unit, o.dp) + '</b></i>';
+    s += '<div class="bc-cols">';
+    balls.forEach(function (b, i) {
+      var v = bv[i], tip = b.label + (b.typeLabel && b.typeLabel !== 'Stock ball' && b.typeLabel !== 'Stock' ? ' · ' + b.typeLabel : '') + ' · ' + o.bar.label + ' ' + f(v, o.unit, o.dp) +
+        (o.line ? ' · ' + o.line.label + ' ' + f(lv[i], o.unit, o.dp) : '') + ' · select to watch';
+      s += '<a class="bc-col' + (b.type === 'SL' ? ' slower' : '') + '" href="' + o.href(i) + '" data-watch="' + b.i + '" data-area="bowling" data-m="' + (o.m || 'pace') + '" data-tip="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
+        (v === null || !isFinite(v) ? '' : '<span class="bc-bar" style="height:' + y(v) + '%">' + (i === top ? '<b class="bc-val">' + f(v, '', o.dp) + '</b>' : '') + '</span>') + '</a>';
+    });
+    s += '</div>';
+    if (o.line) {
+      var pts = lv.map(function (v, i) { return v === null ? null : [((i + 0.5) / n * 100).toFixed(2), (100 - y(v)).toFixed(2)]; }).filter(Boolean);
+      s += '<svg class="bc-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(function (p) { return p.join(','); }).join(' ') + '"/></svg>';
+      lv.forEach(function (v, i) { if (v !== null) s += '<i class="bc-pt" style="left:' + ((i + 0.5) / n * 100) + '%;bottom:' + y(v) + '%"></i>'; });
+    }
+    s += '</div><div class="bc-x">';
+    balls.forEach(function (b, i) { if (i === 0 || (i + 1) % 6 === 0) s += '<span style="left:' + ((i + 0.5) / n * 100) + '%">' + (i + 1) + '</span>'; });
+    s += '</div></div>';
+    var legend = o.line ? '<div class="legend bc-legend"><span class="legend-item"><i class="bc-key"></i>' + o.bar.label + '</span><span class="legend-item"><i class="bc-key line"></i>' + o.line.label + '</span></div>' : '';
+    return legend + s;
+  }
+  /* ---- band bar: one total split into ordered bands (sequential blue, light → dark) ---------- */
+  function bands(o) {
+    var total = o.parts.reduce(function (a, p) { return a + p.v; }, 0) || 1;
+    return '<div class="bands">' + o.parts.map(function (p, k) {
+      return '<span class="band b' + k + '" style="width:' + (100 * p.v / total) + '%" data-tip="' + esc(p.label + ' · ' + f(p.v, o.unit, 0) + ' · ' + Math.round(100 * p.v / total) + '%') + '"></span>';
+    }).join('') + '</div><div class="bands-legend">' + o.parts.map(function (p, k) {
+      return '<span class="bl-item"><i class="band b' + k + '"></i><span class="bl-label">' + p.label + (p.sub ? '<em>' + p.sub + '</em>' : '') + '</span><b>' + f(p.v, o.unit, 0) + '</b></span>';
+    }).join('') + '</div>';
+  }
+
+  return { points: points, days: days, pitch: pitch, wagon: wagon, release: release, scatter: scatter, rangeRows: rangeRows, timeline: timeline, bars: bars, bands: bands };
 })();

@@ -24,7 +24,7 @@ window.BioProfile = (function () {
 
     /* ---- 1 · Who he is ----------------------------------------------------------------- */
     var who = '<div class="card span-4 stack pf-who">' +
-      '<div class="pf-id"><span class="pf-ava">' + p.code + '</span><div><div class="pf-name">' + p.name + '</div><div class="row-sub">' + F.join(B.roles[p.role], p.style) + '</div></div></div>' +
+      '<div class="pf-id"><span class="pf-ava">' + p.short + '</span><div><div class="pf-name">' + p.name + '</div><div class="row-sub">' + F.join(B.roles[p.role], p.style) + '</div></div></div>' +
       '<dl class="pf-facts">' +
         fact('Position', b.position) + fact('Age', b.age) + fact('Height', b.height + ' cm') + fact('Body mass', b.mass + ' kg') +
         (B.isBowler(p) ? fact('Bowling arm', p.hand === 'L' ? 'Left' : 'Right') : fact('Bats', p.hand === 'L' ? 'Left-handed' : 'Right-handed')) +
@@ -60,7 +60,7 @@ window.BioProfile = (function () {
     var top = secs.filter(function (s) { return s.level !== 'normal' && s.id !== 'session'; }).sort(function (a, b) { return B.RANK[b.level] - B.RANK[a.level]; }).slice(0, 3);
     if (!top.length) top = secs.slice(0, 1);
     var latest = '<div class="card stack"><div class="toolbar"><div><span class="eyebrow">Latest session</span><div class="row-title">' + F.join(S.title, F.date(S.date)) + '</div></div>' +
-      '<button class="btn sm" type="button" data-open="' + top[0].id + '"><i class="ph ph-play"></i>Open N04 findings</button></div>' +
+      '<button class="btn sm" type="button" data-open="' + top[0].id + '"><i class="ph ph-play"></i>Open ' + S.id + '</button></div>' +
       '<div class="kpis">' + kp.map(function (k) { return '<div class="kpi"><div class="kpi-num">' + k.n + '</div><div class="kpi-label">' + k.label + '</div></div>'; }).join('') + '</div>' +
       '<div class="grid pf-clips">' + top.map(function (s) {
         var c = s.clip, lv = LEVEL[s.level];
@@ -74,13 +74,13 @@ window.BioProfile = (function () {
     var labels = B.camp.map(function (c) { return c.label; });
     var trends = keys.map(function (r) {
       var d = r.def, vals = r.trend.slice(), lab = labels.slice(), cls = vals.map(function (v) { return v !== null && (v < r.range[0] || v > r.range[1]) ? 'out' : 't-stock'; });
-      if (r.last12 !== null && r.last12 !== undefined) { vals.push(r.last12); lab.push('N04 · last 12'); cls.push(r.last12 < r.range[0] || r.last12 > r.range[1] ? 'out' : 't-stock'); }
+      if (r.last12 !== null && r.last12 !== undefined) { vals.push(r.last12); lab.push('Today · last 12'); cls.push(r.last12 < r.range[0] || r.last12 > r.range[1] ? 'out' : 't-stock'); }
       var lv = r.level;
       return '<button class="card span-6 pf-trend" type="button" data-key="' + d.key + '">' +
         '<div class="chart-head"><span class="eyebrow">' + d.label + '<span class="chart-unit">' + d.unit + '</span></span>' + (lv !== 'normal' ? U.dot(lv) : '') + '</div>' +
-        '<div class="pf-now"><b>' + val(r.current, d.unit, d.dp) + '</b><span class="soft">N04 session' + (r.last12 !== null && r.last12 !== undefined ? ' · last 12: ' + val(r.last12, d.unit, d.dp) : '') + ' · camp range ' + U.rangeText(r.range, d.unit, d.dp) + '</span></div>' +
+        '<div class="pf-now"><b>' + val(r.current, d.unit, d.dp) + '</b><span class="soft">' + S.id + (r.last12 !== null && r.last12 !== undefined ? ' · last 12: ' + val(r.last12, d.unit, d.dp) : '') + ' · camp range ' + U.rangeText(r.range, d.unit, d.dp) + '</span></div>' +
         Ch.points({ values: vals, labels: lab, cls: cls, range: r.range, unit: d.unit, dp: d.dp, big: true, height: 110,
-          axis: lab.map(function (t, i) { return { at: i, text: i % 3 === 0 || i >= lab.length - 1 ? t.replace('N04 · last 12', 'L12') : '' }; }) }) +
+          axis: lab.map(function (t, i) { return { at: i, text: i % 3 === 0 || i >= lab.length - 1 ? t.replace('Today · last 12', 'L12') : '' }; }) }) +
       '</button>';
     }).join('');
 
@@ -110,11 +110,11 @@ window.BioProfile = (function () {
             '<span class="bar-val">' + (v === null ? '—' : v) + '</span><span class="bar-col" style="height:' + (v === null ? 0 : Math.round(v / fMax * 90)) + 'px"></span><span class="bar-lbl"><b>' + B.camp[k].label + '</b></span></div>';
         }).join('') + '</div></div>' +
         '<div class="card span-4 stack"><span class="eyebrow">Batting load</span><div class="kpis kpis-2x2">' +
-          '<div class="kpi"><div class="kpi-num">' + faced[faced.length - 1] + '</div><div class="kpi-label">Balls faced, N04</div></div>' +
+          '<div class="kpi"><div class="kpi-num">' + faced[faced.length - 1] + '</div><div class="kpi-label">Balls faced, ' + S.id + '</div></div>' +
           '<div class="kpi"><div class="kpi-num">' + Math.round(B.mean(faced)) + '</div><div class="kpi-label">Camp average</div></div></div></div>';
     }
     var runCard = '<div class="card span-8"><div class="chart-head"><span class="eyebrow">Running distance per session<span class="chart-unit">km</span></span><span class="soft">Match simulations run longer</span></div>' + runChart + '</div>' +
-      '<div class="card span-4 stack"><span class="eyebrow">Running load · N04</span><div class="kpis kpis-2x2">' +
+      '<div class="card span-4 stack"><span class="eyebrow">Running load · ' + S.id + '</span><div class="kpis kpis-2x2">' +
         '<div class="kpi"><div class="kpi-num">' + F.num(run.distance) + '</div><div class="kpi-label">Distance, m</div></div>' +
         '<div class="kpi"><div class="kpi-num">' + run.hsr + '</div><div class="kpi-label">High-speed, m</div></div>' +
         '<div class="kpi"><div class="kpi-num">' + run.sprints + '</div><div class="kpi-label">Sprints</div></div>' +
@@ -123,7 +123,7 @@ window.BioProfile = (function () {
 
     el.innerHTML =
       '<section class="page-section"><div class="grid">' + who + '<div class="span-8 col">' + stand + latest + '</div></div></section>' +
-      '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Across the camp</h2><span class="soft">Session averages, D-27 to N04, against his camp range' + (rows.some(function (r) { return r.last12 !== null && r.last12 !== undefined; }) ? ' · the last point is his last 12 balls today' : '') + ' · select one to see it on the figure</span></div>' +
+      '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Across the camp</h2><span class="soft">Session averages, D-27 to today, against his camp range' + (rows.some(function (r) { return r.last12 !== null && r.last12 !== undefined; }) ? ' · the last point is his last 12 balls today' : '') + ' · select one to see it on the figure</span></div>' +
         '<div class="grid">' + trends + '</div></section>' +
       '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Load</h2><span class="soft">' + (load ? 'Bowling, then running' : 'Batting, then running') + '</span></div>' +
         '<div class="grid">' + loadCard + runCard + '</div></section>';
