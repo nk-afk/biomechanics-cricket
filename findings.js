@@ -423,7 +423,7 @@ window.BioFindings = (function () {
       { id: 'session', tab: 'Session', no: '', q: 'What did he face, and how did he handle each bowler?', level: 'normal', cams: [CAM.front, CAM.behind],
         a: ctrl + '% control from ' + played.length + ' balls played, with ' + fs + ' false shots. Inside his camp range.', clip: first('head_off_line'),
         body: function () {
-          var by = ['p07', 'p08', 'p09', 'p10', 'p11', 'p12'].map(function (id) {
+          var by = B.players.filter(B.isBowler).map(function (b) { return b.id; }).filter(function (id) { return ev.some(function (x) { return x.opp === id; }); }).map(function (id) {   // the bowlers of his day
             var b = B.byId(id), e = ev.filter(function (x) { return x.opp === id; }), pl = e.filter(function (x) { return x.outcome !== 'left'; });
             return { i: e[0].i, cells: [b.code + ' · ' + b.name, b.style, e.length, e.length - pl.length, Math.round(100 * pl.filter(function (x) { return x.outcome === 'control'; }).length / (pl.length || 1)) + '%', e.filter(function (x) { return x.outcome === 'false'; }).length] };
           });
